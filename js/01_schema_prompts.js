@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.1 — Module 01: 13-Module Schema, Sufficiency Engine & Precision Prompts
+ * NEURAL ARCHIVE v6.2.2 — Module 01: 13-Module Schema, Sufficiency Engine & Precision Prompts
  * Global namespace pattern (file:// CORS-safe, zero ES modules, ZERO_PRIOR enforced)
  */
 (function (root) {
@@ -403,7 +403,7 @@
   }
 
   /**
-   * v6.2.1 Baseline Threshold + Infinite Obsidian Node Growth Engine
+   * v6.2.2 Baseline Threshold + Infinite Obsidian Node Growth Engine
    * - % is ONLY the minimum baseline indicator to unlock/recommend next module (totalNodes >= 12 && l3Count >= 5)
    * - Never penalizes adding rich raw_facts/linguistic_markers; never locks module at 99% or stops growth
    */
@@ -603,7 +603,7 @@
   }
 
   // =========================================================================
-  // 3. v6.2.1 TOKEN-OPTIMIZED GRAPH-RAG PROMPT HEADERS (CACHE-STABLE PREFIX)
+  // 3. v6.2.2 TOKEN-OPTIMIZED GRAPH-RAG PROMPT HEADERS (CACHE-STABLE PREFIX)
   // =========================================================================
   const DEFAULT_PROMPT_HEADERS = {
     interrogator: `[역할] 인지행동 데이터 아키텍트·정밀 심문관 v6.0.
@@ -702,7 +702,7 @@
       lines.push(`SUM:${st.session_summaries.slice(-3).join(" // ")}`);
     }
 
-    // Graph-RAG Mode (v6.2.1): When node count grows large (>= 18), retrieve 1-hop relevant subgraph instead of raw tail slices
+    // Graph-RAG Mode (v6.2.2): When node count grows large (>= 18), retrieve 1-hop relevant subgraph instead of raw tail slices
     if (
       NeuralApp.BrainGraph &&
       typeof NeuralApp.BrainGraph.buildGraphRagContext === "function" &&

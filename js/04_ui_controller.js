@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.1 — Module 04: UI Controller, Multimodal Data Ingest Lab,
+ * NEURAL ARCHIVE v6.2.2 — Module 04: UI Controller, Multimodal Data Ingest Lab,
  * Sufficiency Engine UI, Auto-Neon Indicators & Patch Notes Handoff
  */
 (function (root) {
@@ -85,7 +85,7 @@
     $("genericModalBg").classList.remove("show");
   }
 
-  const APP_VER = () => "v" + (NeuralApp.APP_VERSION || "6.2.1");
+  const APP_VER = () => "v" + (NeuralApp.APP_VERSION || "6.2.2");
   const THEME_KEY = "neural_archive_theme_v5";
 
   function applyTheme(theme) {
@@ -271,7 +271,7 @@
       }
       const data = await res.json();
       const remoteVer = String((data && data.version) || "").replace(/^v/i, "").trim();
-      const localVer = String(NeuralApp.APP_VERSION || "6.2.1").replace(/^v/i, "").trim();
+      const localVer = String(NeuralApp.APP_VERSION || "6.2.2").replace(/^v/i, "").trim();
       if (remoteVer && compareSemver(remoteVer, localVer) > 0) {
         pendingRemoteVersion = remoteVer;
         if (manual || dismissedUpdateVersion !== remoteVer) {

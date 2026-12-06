@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.1 — Module 05: Obsidian Brain Graph Engine, Graph-RAG,
+ * NEURAL ARCHIVE v6.2.2 — Module 05: Obsidian Brain Graph Engine, Graph-RAG,
  * Interactive Canvas Visualizer & Pure-JS Obsidian Vault (.md + .zip) Exporter
  */
 (function (root) {
@@ -517,7 +517,7 @@
 ## 2단계. 내 뇌구조 Vault 열기
 1. 아래 두 방법 중 하나로 폴더를 준비합니다:
    - **방법 A**: NEURAL ARCHIVE 앱 상단 \`[🧠 브레인 그래프]\` 또는 \`[📦 데이터]\` → **\`📦 Obsidian Vault (.zip) 내보내기\`** 클릭 후 압축 해제
-   - **방법 B**: 구글 드라이브 \`페르소나/\` 폴더에 미리 준비된 **\`NEURAL_ARCHIVE_Obsidian_Vault_v6.2.1.zip\`** 다운로드 후 압축 해제
+   - **방법 B**: 구글 드라이브 \`페르소나/\` 폴더에 미리 준비된 **\`NEURAL_ARCHIVE_Obsidian_Vault_v6.2.2.zip\`** 다운로드 후 압축 해제
 2. 옵시디언에서 **Open folder as vault → Open** 클릭 후, 압축을 푼 최상위 폴더(\`.obsidian\` 폴더가 들어 있는 폴더)를 선택합니다.
 
 ## 3단계. 뇌구조 그래프(Graph View) 시각화 보기
@@ -799,7 +799,7 @@
       "tags: [브레인허브, MOC, NEURAL_ARCHIVE]",
       "---",
       "",
-      `# 🧠 NEURAL ARCHIVE ${opts.version || NeuralApp.APP_VERSION || "6.2.1"} — 마스터 브레인 허브`,
+      `# 🧠 NEURAL ARCHIVE ${opts.version || NeuralApp.APP_VERSION || "6.2.2"} — 마스터 브레인 허브`,
       "",
       `> **누적 신경 노드**: **${grandNodes}개** | **개념 [[허브]]**: **${graph.conceptNodes.length}개** | **그래프 연결선**: **${graph.edges.length}개** | **갱신일**: ${today}`,
       "> 처음 옵시디언을 열었다면 **\`Ctrl + G\` (Mac: \`Cmd + G\`)** 를 눌러 뇌구조 그래프 뷰를 확인하세요!",
@@ -952,7 +952,7 @@
     const blob = new Blob([zipBytes], { type: "application/zip" });
     const a = root.document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `NEURAL_ARCHIVE_Obsidian_Vault_v${NeuralApp.APP_VERSION || "6.2.1"}.zip`;
+    a.download = `NEURAL_ARCHIVE_Obsidian_Vault_v${NeuralApp.APP_VERSION || "6.2.2"}.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
     return built.stats;
@@ -1495,7 +1495,7 @@
             옵시디언은 <strong>계정·로그인 자체가 필요 없는 무료 로컬 프로그램</strong>입니다. (계정은 유료 Obsidian Sync를 쓸 때만 필요합니다.)
           </div>
           <p><strong>1단계 · 무료 설치:</strong> <a href="https://obsidian.md" target="_blank" rel="noopener noreferrer" style="color:var(--accent);">obsidian.md</a>에서 PC용 옵시디언을 설치합니다.</p>
-          <p><strong>2단계 · Vault 압축파일 받기:</strong> 아래 <strong>[📦 Obsidian Vault(.zip) 지금 내보내기]</strong> 버튼을 누르거나, 구글 드라이브 <code>페르소나/01_개발소스_및_옵시디언/NEURAL_ARCHIVE_Obsidian_Vault_v6.2.1.zip</code>을 받아 압축을 풉니다.</p>
+          <p><strong>2단계 · Vault 압축파일 받기:</strong> 아래 <strong>[📦 Obsidian Vault(.zip) 지금 내보내기]</strong> 버튼을 누르거나, 구글 드라이브 <code>페르소나/01_개발소스_및_옵시디언/NEURAL_ARCHIVE_Obsidian_Vault_v6.2.2.zip</code>을 받아 압축을 풉니다.</p>
           <p><strong>3단계 · 보관함 열기 (로그인 불필요):</strong> 옵시디언 첫 화면에서 <strong>Open folder as vault(보관함으로 폴더 열기)</strong>를 누르고 압축 푼 폴더를 선택합니다.</p>
           <p><strong>4단계 · 뇌구조 그래프 확인:</strong> 좌측 그래프 아이콘 또는 <code>Ctrl + G</code>(Mac: <code>Cmd + G</code>)를 누르면 <code>.obsidian/graph.json</code> 색상 프리셋이 적용된 컬러 뇌구조 성운이 즉시 나타납니다! (시작 파일: <code>00_브레인_허브_MOC.md</code>)</p>
           <p style="margin-bottom:0;"><strong>5단계 · (선택) 추후 계정·동기화 연동:</strong> 나중에 옵시디언 계정을 만들어 유료 Obsidian Sync를 쓰거나, 무료로 폴더를 <strong>PC Google Drive 동기화 폴더</strong> 안에 넣으면 기숙사·집 어디서나 같은 그래프를 볼 수 있습니다.</p>
