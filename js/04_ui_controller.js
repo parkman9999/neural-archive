@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.0 — Module 04: UI Controller, Multimodal Data Ingest Lab,
+ * NEURAL ARCHIVE v6.2.1 — Module 04: UI Controller, Multimodal Data Ingest Lab,
  * Sufficiency Engine UI, Auto-Neon Indicators & Patch Notes Handoff
  */
 (function (root) {
@@ -85,7 +85,7 @@
     $("genericModalBg").classList.remove("show");
   }
 
-  const APP_VER = () => "v" + (NeuralApp.APP_VERSION || "6.2.0");
+  const APP_VER = () => "v" + (NeuralApp.APP_VERSION || "6.2.1");
   const THEME_KEY = "neural_archive_theme_v5";
 
   function applyTheme(theme) {
@@ -271,7 +271,7 @@
       }
       const data = await res.json();
       const remoteVer = String((data && data.version) || "").replace(/^v/i, "").trim();
-      const localVer = String(NeuralApp.APP_VERSION || "6.2.0").replace(/^v/i, "").trim();
+      const localVer = String(NeuralApp.APP_VERSION || "6.2.1").replace(/^v/i, "").trim();
       if (remoteVer && compareSemver(remoteVer, localVer) > 0) {
         pendingRemoteVersion = remoteVer;
         if (manual || dismissedUpdateVersion !== remoteVer) {
@@ -3006,6 +3006,88 @@
       else showToast(`❌ 저장 실패: ${res.error}`);
       refreshSyncInfoStrips();
     };
+
+    if ($("btnDriveRecoverRevisions")) {
+      $("btnDriveRecoverRevisions").onclick = async () => {
+        if (!NeuralApp.Sync.canUseOAuth()) {
+          return showToast("과거 버전 복구는 https://parkman9999.github.io/neural-archive/ 웹 앱에서 지원됩니다.");
+        }
+        showToast("🕒 구글 드라이브 버전 기록 조회 중...");
+        const listRes = await NeuralApp.Sync.listMasterRevisions(true);
+        if (!listRes.ok) return showToast(`❌ 버전 기록 조회 실패: ${listRes.error}`);
+        const revs = listRes.revisions || [];
+        if (!revs.length) return showToast("조회된 과거 버전이 없습니다.");
+
+        const rowsHtml = revs.map((r, idx) => {
+          const dt = r.modifiedTime ? new Date(r.modifiedTime).toLocaleString("ko-KR") : "시간 미상";
+          const kb = r.size ? `${(Number(r.size) / 1024).toFixed(1)} KB` : "크기 미상";
+          const tag = idx === 0 ? ' <span class="badge green">최신</span>' : "";
+          return `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-bottom:6px;background:var(--surface-2);">
+              <div>
+                <div style="font-weight:700;font-size:12.5px;">${escapeHtml(dt)} · ${escapeHtml(kb)}${tag}</div>
+                <div style="font-size:11px;color:var(--muted);">ID: ${escapeHtml(String(r.id).slice(0, 18))}…</div>
+              </div>
+              <button class="cyan-btn xs-btn" data-rev-id="${escapeHtml(r.id)}">무손실 합병 복구</button>
+            </div>
+          `;
+        }).join("");
+
+        openGenericModal(
+          "🕒 구글 드라이브 과거 버전 무손실 복구",
+          `
+            <p class="help-text" style="margin-top:0;">
+              원하는 과거 시점(예: <strong>176.4 KB</strong> 버전)을 선택하면 현재 데이터(M01~M03)를 지우지 않고 <strong>사라진 노드만 무손실 합집합 병합</strong>합니다. 복구 후 <strong>[☁️ 클라우드 저장]</strong>을 눌러 영구 반영하세요.
+            </p>
+            <div style="margin-bottom:10px;">
+              <button id="btnScanMergeAllRevs" class="primary">⚡ 상위 주요 버전 자동 스캔 &amp; 일괄 무손실 합병</button>
+            </div>
+            <div id="revListWrap" style="max-height:360px;overflow-y:auto;">${rowsHtml}</div>
+          `,
+          [{ label: "닫기", cls: "", onClick: closeGenericModal }]
+        );
+
+        const wrap = $("revListWrap");
+        if (wrap) {
+          wrap.onclick = async (ev) => {
+            const btn = ev.target.closest("button[data-rev-id]");
+            if (!btn) return;
+            const rid = btn.dataset.revId;
+            btn.disabled = true;
+            btn.textContent = "병합 중...";
+            const mRes = await NeuralApp.Sync.mergeFromMasterRevision(rid, true);
+            if (mRes.ok) {
+              renderAll();
+              btn.textContent = `✓ 완료 (+${mRes.addedNodes})`;
+              showToast(`✅ 과거 버전 무손실 합병 완료! (${mRes.beforeTotal} → ${mRes.afterTotal}개 노드, +${mRes.addedNodes}개)`);
+            } else {
+              btn.disabled = false;
+              btn.textContent = "재시도";
+              showToast(`❌ 복구 실패: ${mRes.error}`);
+            }
+          };
+        }
+
+        const scanBtn = $("btnScanMergeAllRevs");
+        if (scanBtn) {
+          scanBtn.onclick = async () => {
+            scanBtn.disabled = true;
+            scanBtn.textContent = "⏳ 과거 버전 스캔 및 합병 중...";
+            let totalAdded = 0;
+            // Pick largest/distinct revisions (up to 6) to avoid redundant downloads
+            const sortedBySize = revs.slice().sort((a, b) => (Number(b.size) || 0) - (Number(a.size) || 0));
+            const targets = sortedBySize.slice(0, 6);
+            for (const r of targets) {
+              const mRes = await NeuralApp.Sync.mergeFromMasterRevision(r.id, true);
+              if (mRes.ok) totalAdded += mRes.addedNodes || 0;
+            }
+            renderAll();
+            scanBtn.textContent = `✅ 일괄 합병 완료 (+${totalAdded}개 노드)`;
+            showToast(`✅ 주요 과거 버전 스캔 완료! 총 +${totalAdded}개 노드가 무손실 복구되었습니다. [☁️ 클라우드 저장]을 눌러주세요.`);
+          };
+        }
+      };
+    }
 
     $("btnCopyWebBridgePrompt").onclick = () => {
       const mod = NeuralApp.MODULES.find((m) => m.id === NeuralApp.State.activeModuleId);

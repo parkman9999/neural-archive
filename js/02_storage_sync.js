@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.0 — Module 02: Local IndexedDB Storage, Patch Notes Handoff,
+ * NEURAL ARCHIVE v6.2.1 — Module 02: Local IndexedDB Storage, Patch Notes Handoff,
  * Multimodal Local Pre-processors (Kakao/YouTube/SMS/Canvas) & Google Drive 2-Way Sync
  */
 (function (root) {
@@ -188,7 +188,7 @@
       const init = NeuralApp.PRESEED && NeuralApp.PRESEED.initialPatchNote;
       if (init) return { ...init };
       return {
-        version: "v" + (NeuralApp.APP_VERSION || "6.2.0"),
+        version: "v" + (NeuralApp.APP_VERSION || "6.2.1"),
         updatedAt: new Date().toISOString().slice(0, 10),
         promptStatus: "EXECUTED",
         lastPrompt: "",
@@ -222,7 +222,7 @@
     addEntry(entry) {
       const list = this.loadAll();
       const item = {
-        version: (entry.version || ("v" + (NeuralApp.APP_VERSION || "6.2.0"))).trim(),
+        version: (entry.version || ("v" + (NeuralApp.APP_VERSION || "6.2.1"))).trim(),
         updatedAt: new Date().toISOString().replace("T", " ").slice(0, 19),
         promptStatus: entry.promptStatus === "PENDING_EXECUTION" ? "PENDING_EXECUTION" : "EXECUTED",
         lastPrompt: (entry.lastPrompt || "").trim(),
@@ -542,7 +542,7 @@
   }
 
   // =========================================================================
-  // 4B. LOSSLESS GZIP COMPRESSION FOR CHAT HISTORIES (v6.2.0 — 0-TOKEN)
+  // 4B. LOSSLESS GZIP COMPRESSION FOR CHAT HISTORIES (v6.2.1 — 0-TOKEN)
   // =========================================================================
   function uint8ToBase64(bytes) {
     let binary = "";
@@ -660,7 +660,7 @@
 
     const savedPct = totalRaw > 0 ? Math.max(0, Math.round((1 - totalComp / totalRaw) * 100)) : 0;
     return {
-      version: NeuralApp.APP_VERSION || "6.2.0",
+      version: NeuralApp.APP_VERSION || "6.2.1",
       compression: totalComp < totalRaw ? "gzip-v1" : "none",
       compressionStats: { rawBytes: totalRaw, compressedBytes: totalComp, savedPct },
       exportedAt: new Date().toISOString(),
@@ -1545,7 +1545,7 @@
       tasks.push(() => directUpdateGoogleDocByTitle(item.fileName, item.markdown || "", interactive));
     }
     if (Array.isArray(masterIndex) && masterIndex.length > 0) {
-      const ver = "v" + (NeuralApp.APP_VERSION || "6.2.0");
+      const ver = "v" + (NeuralApp.APP_VERSION || "6.2.1");
       const idxLines = [
         `# NEURAL ARCHIVE ${ver} — 13-모듈 마스터 동기화 인덱스`,
         `저장 경로: 페르소나/00_페르소나_데이터_및_문서 (Direct Drive API v3)`,
@@ -1674,7 +1674,7 @@
     const pStatus = saved.promptStatus === "PENDING_EXECUTION" ? "PENDING_EXECUTION (미실행 프롬프트)" : "EXECUTED (실행 완료)";
     const entryBlock = [
       "================================================================",
-      `[${saved.version || "v" + (NeuralApp.APP_VERSION || "6.2.0")}] 핸드오프 기록 시각: ${saved.updatedAt || new Date().toISOString()}`,
+      `[${saved.version || "v" + (NeuralApp.APP_VERSION || "6.2.1")}] 핸드오프 기록 시각: ${saved.updatedAt || new Date().toISOString()}`,
       `수정된 파일: ${saved.modifiedFiles || "(미기입)"}`,
       `마지막 프롬프트 상태: ${pStatus}`,
       "",
@@ -1702,6 +1702,69 @@
 
     await directUpdateGoogleDocByTitle(PATCH_NOTES_DOC_NAME, nextFullText, interactive);
     return { ok: true, transport: "oauth" };
+  }
+
+  async function directListMasterRevisions(interactive) {
+    if (!canUseOAuth()) {
+      return { ok: false, error: "웹 앱(https://parkman9999.github.io/neural-archive/)에서 Google 로그인 후 사용할 수 있습니다." };
+    }
+    try {
+      const fid = CANONICAL_DRIVE_IDS.MASTER_STATE_FILE_ID;
+      const res = await driveApiFetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}/revisions?fields=revisions(id,modifiedTime,size)&pageSize=100`,
+        { method: "GET", cache: "no-store" },
+        interactive !== false
+      );
+      if (!res.ok) {
+        const txt = (await res.text()).slice(0, 200);
+        throw new Error(`버전 기록 조회 실패 (${res.status}): ${txt}`);
+      }
+      const data = await res.json();
+      const revs = Array.isArray(data.revisions) ? data.revisions.slice().reverse() : [];
+      return { ok: true, revisions: revs };
+    } catch (err) {
+      Logger.log("ERROR", "SYNC", `버전 기록 조회 실패: ${err.message}`);
+      return { ok: false, error: err.message };
+    }
+  }
+
+  async function directMergeFromRevision(revisionId, interactive) {
+    if (!canUseOAuth()) {
+      return { ok: false, error: "웹 앱(OAuth)에서만 지원됩니다." };
+    }
+    if (!revisionId) return { ok: false, error: "revisionId가 없습니다." };
+    try {
+      const fid = CANONICAL_DRIVE_IDS.MASTER_STATE_FILE_ID;
+      const res = await driveApiFetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fid)}/revisions/${encodeURIComponent(revisionId)}?alt=media`,
+        { method: "GET", cache: "no-store" },
+        interactive !== false
+      );
+      if (!res.ok) {
+        const txt = (await res.text()).slice(0, 200);
+        throw new Error(`과거 버전 다운로드 실패 (${res.status}): ${txt}`);
+      }
+      const raw = await res.text();
+      if (!raw || !raw.trim()) throw new Error("선택한 버전의 내용이 비어 있습니다.");
+      const parsed = JSON.parse(raw);
+      const beforeTotal = countTotalNodesInMap(State.stateMap);
+      const stats = await importBackupPayload(parsed, {
+        preserveLocalDriveCreds: true,
+        mergeMode: true,
+        preserveTimestamp: true
+      });
+      const afterTotal = countTotalNodesInMap(State.stateMap);
+      const addedNodes = Math.max(0, afterTotal - beforeTotal);
+      if (addedNodes > 0) {
+        State.hasUnsavedCloudChanges = true;
+        setSyncBadge("dirty", "미저장 변경");
+      }
+      Logger.log("INFO", "RESTORE", `드라이브 과거 버전(${revisionId}) 무손실 합병 완료: ${beforeTotal} → ${afterTotal}개 (+${addedNodes}개)`);
+      return { ok: true, beforeTotal, afterTotal, addedNodes, stats };
+    } catch (err) {
+      Logger.log("ERROR", "RESTORE", `과거 버전 복구 실패: ${err.message}`);
+      return { ok: false, error: err.message };
+    }
   }
 
   function fetchViaJsonp(baseUrlWithKey) {
@@ -2187,6 +2250,8 @@
     pushToDrive,
     pushSettingsToDrive,
     pushPatchNoteToDrive,
+    listMasterRevisions: directListMasterRevisions,
+    mergeFromMasterRevision: directMergeFromRevision,
     bootstrapDriveSync
   };
 })(window);

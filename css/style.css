@@ -1,5 +1,5 @@
 /* ==========================================================================
-   NEURAL ARCHIVE v6.2.0 — Calm Editorial Design System (Dark & Light Themes)
+   NEURAL ARCHIVE v6.2.1 — Calm Editorial Design System (Dark & Light Themes)
    Built on calibrated charcoal-slate surfaces, single disciplined accent,
    optimal reading measure, accessible contrast, and restrained motion.
    ========================================================================== */
@@ -1662,7 +1662,7 @@ pre.log-viewer { max-height: 190px; color: var(--text-secondary); }
   .scroll-pane { padding: 16px 14px 28px; }
 }
 
-/* v6.2.0 Unsaved Cloud State Badge & Auto-Save Exit Modal */
+/* v6.2.1 Unsaved Cloud State Badge & Auto-Save Exit Modal */
 .sync-badge.dirty {
   color: var(--yellow);
   border-color: var(--yellow-border);
@@ -1717,7 +1717,7 @@ pre.log-viewer { max-height: 190px; color: var(--text-secondary); }
 }
 
 /* ==========================================================================
-   v6.2.0 Obsidian Brain Graph Workspace (#view-graph)
+   v6.2.1 Obsidian Brain Graph Workspace (#view-graph)
    ========================================================================== */
 .graph-shell {
   display: flex;
@@ -1868,7 +1868,7 @@ pre.log-viewer { max-height: 190px; color: var(--text-secondary); }
 }
 
 /* ==========================================================================
-   Direct Google OAuth 2.0 Panel & Collapsible Apps Script Fallback (v6.2.0)
+   Direct Google OAuth 2.0 Panel & Collapsible Apps Script Fallback (v6.2.1)
    ========================================================================== */
 .oauth-hero-box {
   padding: 14px 16px;
