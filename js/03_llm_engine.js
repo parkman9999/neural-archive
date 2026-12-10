@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.2 — Module 03: Frontier Dual-Model Router (Hydrogen + Auto-Neon),
+ * NEURAL ARCHIVE v6.3.0 — Module 03: Frontier Dual-Model Router (Hydrogen + Auto-Neon),
  * Thinking Depth + 400 Fallback, Multimodal Audio/Image Support & Sliding Context Compression
  */
 (function (root) {
@@ -42,7 +42,7 @@
   }
 
   /**
-   * v6.2.2 Token & Cost-Optimized Dual/Tri-Tier Router:
+   * v6.3.0 Token & Cost-Optimized Dual/Tri-Tier Router:
    * - costMode "eco" (default): ordinary interview & text ingest -> Fast (flash-lite), deep/audio/sim -> Primary, no Neon surge
    * - costMode "balanced": text ingest/compress -> Fast, interview -> Primary, Neon only on simulator/anomaly
    * - costMode "deep": full Primary + Auto-Neon
@@ -336,7 +336,7 @@
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${apiKey}`,
-            "X-Title": "NEURAL ARCHIVE v" + (NeuralApp.APP_VERSION || "6.2.2")
+            "X-Title": "NEURAL ARCHIVE v" + (NeuralApp.APP_VERSION || "6.3.0")
           },
           body: JSON.stringify(payload),
           ...(signal ? { signal } : {})

@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.2 — Module 02: Local IndexedDB Storage, Patch Notes Handoff,
+ * NEURAL ARCHIVE v6.3.0 — Module 02: Local IndexedDB Storage, Patch Notes Handoff,
  * Multimodal Local Pre-processors (Kakao/YouTube/SMS/Canvas) & Google Drive 2-Way Sync
  */
 (function (root) {
@@ -188,7 +188,7 @@
       const init = NeuralApp.PRESEED && NeuralApp.PRESEED.initialPatchNote;
       if (init) return { ...init };
       return {
-        version: "v" + (NeuralApp.APP_VERSION || "6.2.2"),
+        version: "v" + (NeuralApp.APP_VERSION || "6.3.0"),
         updatedAt: new Date().toISOString().slice(0, 10),
         promptStatus: "EXECUTED",
         lastPrompt: "",
@@ -222,7 +222,7 @@
     addEntry(entry) {
       const list = this.loadAll();
       const item = {
-        version: (entry.version || ("v" + (NeuralApp.APP_VERSION || "6.2.2"))).trim(),
+        version: (entry.version || ("v" + (NeuralApp.APP_VERSION || "6.3.0"))).trim(),
         updatedAt: new Date().toISOString().replace("T", " ").slice(0, 19),
         promptStatus: entry.promptStatus === "PENDING_EXECUTION" ? "PENDING_EXECUTION" : "EXECUTED",
         lastPrompt: (entry.lastPrompt || "").trim(),
@@ -542,7 +542,7 @@
   }
 
   // =========================================================================
-  // 4B. LOSSLESS GZIP COMPRESSION FOR CHAT HISTORIES (v6.2.2 — 0-TOKEN)
+  // 4B. LOSSLESS GZIP COMPRESSION FOR CHAT HISTORIES (v6.3.0 — 0-TOKEN)
   // =========================================================================
   function uint8ToBase64(bytes) {
     let binary = "";
@@ -660,7 +660,7 @@
 
     const savedPct = totalRaw > 0 ? Math.max(0, Math.round((1 - totalComp / totalRaw) * 100)) : 0;
     return {
-      version: NeuralApp.APP_VERSION || "6.2.2",
+      version: NeuralApp.APP_VERSION || "6.3.0",
       compression: totalComp < totalRaw ? "gzip-v1" : "none",
       compressionStats: { rawBytes: totalRaw, compressedBytes: totalComp, savedPct },
       exportedAt: new Date().toISOString(),
@@ -1545,7 +1545,7 @@
       tasks.push(() => directUpdateGoogleDocByTitle(item.fileName, item.markdown || "", interactive));
     }
     if (Array.isArray(masterIndex) && masterIndex.length > 0) {
-      const ver = "v" + (NeuralApp.APP_VERSION || "6.2.2");
+      const ver = "v" + (NeuralApp.APP_VERSION || "6.3.0");
       const idxLines = [
         `# NEURAL ARCHIVE ${ver} — 13-모듈 마스터 동기화 인덱스`,
         `저장 경로: 페르소나/00_페르소나_데이터_및_문서 (Direct Drive API v3)`,
@@ -1674,7 +1674,7 @@
     const pStatus = saved.promptStatus === "PENDING_EXECUTION" ? "PENDING_EXECUTION (미실행 프롬프트)" : "EXECUTED (실행 완료)";
     const entryBlock = [
       "================================================================",
-      `[${saved.version || "v" + (NeuralApp.APP_VERSION || "6.2.2")}] 핸드오프 기록 시각: ${saved.updatedAt || new Date().toISOString()}`,
+      `[${saved.version || "v" + (NeuralApp.APP_VERSION || "6.3.0")}] 핸드오프 기록 시각: ${saved.updatedAt || new Date().toISOString()}`,
       `수정된 파일: ${saved.modifiedFiles || "(미기입)"}`,
       `마지막 프롬프트 상태: ${pStatus}`,
       "",

@@ -1,5 +1,5 @@
 /**
- * NEURAL ARCHIVE v6.2.2 — Module 04: UI Controller, Multimodal Data Ingest Lab,
+ * NEURAL ARCHIVE v6.3.0 — Module 04: UI Controller, Multimodal Data Ingest Lab,
  * Sufficiency Engine UI, Auto-Neon Indicators & Patch Notes Handoff
  */
 (function (root) {
@@ -85,7 +85,7 @@
     $("genericModalBg").classList.remove("show");
   }
 
-  const APP_VER = () => "v" + (NeuralApp.APP_VERSION || "6.2.2");
+  const APP_VER = () => "v" + (NeuralApp.APP_VERSION || "6.3.0");
   const THEME_KEY = "neural_archive_theme_v5";
 
   function applyTheme(theme) {
@@ -271,7 +271,7 @@
       }
       const data = await res.json();
       const remoteVer = String((data && data.version) || "").replace(/^v/i, "").trim();
-      const localVer = String(NeuralApp.APP_VERSION || "6.2.2").replace(/^v/i, "").trim();
+      const localVer = String(NeuralApp.APP_VERSION || "6.3.0").replace(/^v/i, "").trim();
       if (remoteVer && compareSemver(remoteVer, localVer) > 0) {
         pendingRemoteVersion = remoteVer;
         if (manual || dismissedUpdateVersion !== remoteVer) {
@@ -509,6 +509,10 @@
       const row = document.createElement("div");
       row.className = `msg ${m.role}`;
       if (m.role === "ai") {
+        const metaParts = [];
+        if (m.qType) metaParts.push(escapeHtml(m.qType));
+        if (m.depthLvl) metaParts.push(`DEPTH ${escapeHtml(m.depthLvl)}`);
+        if (m.neonEscalated) metaParts.push("Auto-Neon 승격");
         row.innerHTML = `
           <div class="msg-meta">
             <span>NEURAL INTERROGATOR ${escapeHtml(verLabel)}</span>
@@ -518,14 +522,10 @@
             </span>
           </div>
           <div class="msg-bubble">
-            <div class="tag-row">
-              ${m.qType ? `<span class="q-tag">${escapeHtml(m.qType)}</span>` : ""}
-              ${m.depthLvl ? `<span class="q-tag depth">DEPTH ${escapeHtml(m.depthLvl)}</span>` : ""}
-              ${m.neonEscalated ? `<span class="q-tag neon">⚡ Auto-Neon 승격</span>` : ""}
-            </div>
+            ${metaParts.length ? `<div class="ai-meta-line">${metaParts.join(" · ")}</div>` : ""}
             ${m.deflectNote ? `<div class="deflect-box">⚡ 방어·회피 감지: ${escapeHtml(m.deflectNote)}</div>` : ""}
             ${m.observation ? `<div class="obs-box">${escapeHtml(m.observation)}</div>` : ""}
-            <div>${escapeHtml(m.text)}</div>
+            <div class="msg-body-text">${escapeHtml(m.text)}</div>
           </div>
           ${m.archivePill ? `<div class="archive-pill">✓ ${escapeHtml(m.archivePill)}</div>` : ""}
         `;

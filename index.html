@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEURAL ARCHIVE v6.2.2 — 옵시디언형 브레인 그래프 &amp; 디지털 페르소나</title>
+  <title>NEURAL ARCHIVE v6.3.0 — 옵시디언형 브레인 그래프 &amp; 디지털 페르소나</title>
   <meta name="description" content="13개 직교 모듈 심층 심문, 옵시디언 호환 무한 뇌구조 그래프, Graph-RAG, 구글 드라이브 양방향 동기화를 지원하는 개인 페르소나 아카이브 앱" />
-  <link rel="stylesheet" href="css/style.css?v=6.2.2" />
+  <link rel="stylesheet" href="css/style.css?v=6.3.0" />
 </head>
 <body>
 <div class="app">
@@ -17,7 +17,7 @@
       <div class="brand-row">
         <div class="brand-title">
           <span>NEURAL ARCHIVE</span>
-          <span class="badge cyan">v6.2.2</span>
+          <span class="badge cyan">v6.3.0</span>
         </div>
         <button id="btnThemeToggle" class="ghost icon-btn" title="다크 / 라이트 테마 전환" aria-label="테마 전환">☀️</button>
       </div>
@@ -84,11 +84,11 @@
 
         <div class="topbar-actions">
           <button id="btnGoogleAuth" class="cyan-btn" title="Google 계정으로 드라이브 직접 연결 (Apps Script 재배포 불필요)">🔑 Google 로그인</button>
-          <button id="btnQuickCloudSave" class="success" title="수동 클라우드 저장: 현재 전체 상태를 구글 드라이브에 즉시 저장">☁️ 클라우드 저장</button>
-          <button id="btnForceRollover" class="ghost" title="현재 모듈의 앞부분 대화를 요약 압축하여 컨텍스트 희석을 방지">🗜️ 압축</button>
-          <button id="btnOpenDataModal" title="로컬 파일 · 드라이브 동기화 · Obsidian Vault 내보내기">📦 데이터</button>
-          <button id="btnOpenSettingsModal" title="AI 모델 라우팅·토큰 최적화·드라이브·패치노트·진단 설정">⚙️ 설정</button>
-          <button id="btnSaveAndExit" class="danger" title="현재 상태를 자동 저장한 뒤 창을 안전하게 종료합니다">⏻ 종료</button>
+          <button id="btnQuickCloudSave" class="success" title="수동 클라우드 저장: 현재 전체 상태를 구글 드라이브에 즉시 저장">☁️ 저장</button>
+          <button id="btnOpenDataModal" title="로컬 파일 · 드라이브 동기화 · 과거 버전 복구 · Obsidian Vault">📦 데이터</button>
+          <button id="btnOpenSettingsModal" title="AI 모델 라우팅 · 드라이브 · 자동 업데이트 · 시스템 설정">⚙️ 설정</button>
+          <button id="btnForceRollover" class="ghost icon-btn" title="현재 모듈의 앞부분 대화를 요약 압축하여 컨텍스트 희석 방지" aria-label="대화 맥락 압축">🗜️</button>
+          <button id="btnSaveAndExit" class="danger icon-btn" title="현재 상태를 자동 저장한 뒤 안전하게 종료" aria-label="저장 후 종료">⏻</button>
         </div>
       </div>
     </header>
@@ -545,7 +545,7 @@
     </div>
     <div class="modal-body">
       <div class="modal-section">
-        <h4>1. 내 PC 로컬 파일 저장 / Obsidian Vault 내보내기 (v4.0 ~ v6.2.2 호환)</h4>
+        <h4>1. 내 PC 로컬 파일 저장 / Obsidian Vault 내보내기 (v4.0 ~ v6.3.0 호환)</h4>
         <p class="help-text">설정, 13개 모듈 데이터, 압축 이미지를 저장하거나 옵시디언 전용 <code>[[위키링크]]</code> Vault(.zip)로 내보냅니다.</p>
         <div class="btn-row">
           <button id="btnExportJsonBackup" class="primary">💾 로컬 파일로 저장 (.json)</button>
@@ -598,7 +598,7 @@
 <div id="settingsModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
   <div class="modal modal-xl">
     <div class="modal-head">
-      <span id="settingsModalTitle">⚙️ NEURAL ARCHIVE v6.2.2 설정 · 모델 라우팅 · 패치노트 &amp; 시스템 진단</span>
+      <span id="settingsModalTitle">⚙️ NEURAL ARCHIVE v6.3.0 설정 · 모델 라우팅 · 패치노트 &amp; 시스템 진단</span>
       <button id="btnCloseSettingsModal" class="ghost" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
@@ -749,7 +749,7 @@
 
       <!-- SECTION 2: DATA SUFFICIENCY & SLIDING COMPRESSION -->
       <div class="modal-section">
-        <h4>2. 토큰 초절감 메모리 분리 · gzip 무손실 저장 <span class="badge green">v6.2.2 2-트랙 압축</span></h4>
+        <h4>2. 토큰 초절감 메모리 분리 · gzip 무손실 저장 <span class="badge green">v6.3.0 2-트랙 압축</span></h4>
         <p class="help-text" style="margin-top:0; margin-bottom:10px;">
           화면용 원본 채팅은 <strong>브라우저 내장 gzip으로 80% 압축 저장 후 열 때 100% 원문 복원</strong>되며, AI에게 보내는 기억은 <strong>최근 2~3턴만 원문 유지 + 이전 턴 초압축 + TOON 기호 직렬화</strong>로 입력 토큰을 대폭 절감합니다.
         </p>
@@ -791,7 +791,7 @@
               <div class="wizard-title">⚡ Apps Script 폴백 배포 가이드 (로컬 file:// 전용)</div>
               <ol class="wizard-steps">
                 <li>웹 앱(GitHub Pages) 사용 시에는 <strong>Apps Script 재배포가 영구적으로 불필요</strong>합니다.</li>
-                <li>로컬 <code>file://</code> 단일 HTML로만 실행할 때 아래 버튼으로 <code>google_drive_auto_sync_v6.2.2.js</code>를 복사해 배포하고 웹 앱 URL을 연결하세요.</li>
+                <li>로컬 <code>file://</code> 단일 HTML로만 실행할 때 아래 버튼으로 <code>google_drive_auto_sync_v6.3.0.js</code>를 복사해 배포하고 웹 앱 URL을 연결하세요.</li>
               </ol>
               <div class="btn-row">
                 <button id="btnCopyAndOpenAppsScript" class="primary">📋 동기화 코드 복사 &amp; Apps Script 편집기 열기</button>
@@ -849,7 +849,7 @@
           <div class="grid-2-uneven" style="margin-bottom:8px;">
             <div class="form-group" style="margin-bottom:0;">
               <label for="pnVersion">유의적 버전 (vMAJOR.MINOR.PATCH)</label>
-              <input type="text" id="pnVersion" value="v6.2.2" />
+              <input type="text" id="pnVersion" value="v6.3.0" />
             </div>
             <div class="form-group" style="margin-bottom:0;">
               <label for="pnPromptStatus">마지막 프롬프트 실행 상태</label>
@@ -937,11 +937,11 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <!-- SEQUENTIAL GLOBAL NAMESPACE SCRIPTS (file:// CORS-SAFE, NO ES MODULES) -->
-<script src="js/00_preseed_data.js?v=6.2.2"></script>
-<script src="js/01_schema_prompts.js?v=6.2.2"></script>
-<script src="js/02_storage_sync.js?v=6.2.2"></script>
-<script src="js/03_llm_engine.js?v=6.2.2"></script>
-<script src="js/05_brain_graph.js?v=6.2.2"></script>
-<script src="js/04_ui_controller.js?v=6.2.2"></script>
+<script src="js/00_preseed_data.js?v=6.3.0"></script>
+<script src="js/01_schema_prompts.js?v=6.3.0"></script>
+<script src="js/02_storage_sync.js?v=6.3.0"></script>
+<script src="js/03_llm_engine.js?v=6.3.0"></script>
+<script src="js/05_brain_graph.js?v=6.3.0"></script>
+<script src="js/04_ui_controller.js?v=6.3.0"></script>
 </body>
 </html>
