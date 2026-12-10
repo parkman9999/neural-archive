@@ -3,8 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEURAL ARCHIVE v6.3.0 — 옵시디언형 브레인 그래프 &amp; 디지털 페르소나</title>
-  <meta name="description" content="13개 직교 모듈 심층 심문, 옵시디언 호환 무한 뇌구조 그래프, Graph-RAG, 구글 드라이브 양방향 동기화를 지원하는 개인 페르소나 아카이브 앱" />
+  <title>NEURAL ARCHIVE v6.3.0 · 옵시디언형 브레인 그래프 &amp; 디지털 페르소나</title>
+  <meta name="description" content="13개 직교 모듈 심층 심문, 옵시디언 호환 무한 뇌구조 그래프, Graph-RAG, 구글 드라이브 직접 동기화를 지원하는 개인 페르소나 아카이브" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="css/style.css?v=6.3.0" />
 </head>
 <body>
@@ -16,37 +18,36 @@
     <div class="brand">
       <div class="brand-row">
         <div class="brand-title">
-          <span>NEURAL ARCHIVE</span>
-          <span class="badge cyan">v6.3.0</span>
+          <span class="brand-wordmark">Neural Archive</span>
+          <button id="appVersionBtn" type="button" class="version-btn" title="클릭하여 웹 앱 최신 버전 확인">v6.3.0</button>
         </div>
         <button id="btnThemeToggle" class="ghost icon-btn" title="다크 / 라이트 테마 전환" aria-label="테마 전환">☀️</button>
       </div>
       <div class="brand-sub">
-        <span id="modeBadge" class="badge yellow">브릿지 모드</span>
+        <span id="modeBadge" class="engine-status">브릿지 모드</span>
         <span id="activeModelTag" class="model-tag"></span>
       </div>
     </div>
 
-    <nav class="nav-tabs" aria-label="메인 탭">
-      <button class="nav-tab active" data-view="interview">인터뷰</button>
-      <button class="nav-tab" data-view="corpus">데이터 투입</button>
-      <button class="nav-tab" data-view="vault">아카이브</button>
-      <button class="nav-tab wide-tab" data-view="graph">🧠 브레인 그래프</button>
-      <button class="nav-tab wide-tab" data-view="sim">🤖 제2의 나</button>
-    </nav>
+    <div class="nav-shell">
+      <nav class="nav-tabs" aria-label="메인 탭">
+        <button class="nav-tab active" data-view="interview">인터뷰</button>
+        <button class="nav-tab" data-view="corpus">데이터 투입</button>
+        <button class="nav-tab" data-view="vault">아카이브</button>
+        <button class="nav-tab wide-tab" data-view="graph">브레인 그래프</button>
+        <button class="nav-tab wide-tab" data-view="sim">제2의 나</button>
+      </nav>
+    </div>
 
     <div class="overall-progress-card">
       <div class="overall-progress-head">
-        <span>전체 브레인 성장 현황</span>
+        <span>전체 아카이브 밀도</span>
         <span id="overallProgressText">0/13 기초선 · 0노드</span>
       </div>
       <div class="meter-bar">
         <div id="overallProgressFill" class="meter-fill"></div>
       </div>
-    </div>
-
-    <div class="autopilot-bar">
-      <button id="btnAutopilotNext" class="cyan-btn" title="아직 기초선(12노드)이 채워지지 않은 다음 모듈로 자동 이동">⚡ 다음 추천 모듈</button>
+      <button id="btnAutopilotNext" class="autopilot-btn" title="아직 기초선(12노드)이 채워지지 않은 다음 모듈로 자동 이동">다음 추천 모듈로 이동 →</button>
     </div>
 
     <div id="moduleList" class="module-list"></div>
@@ -59,7 +60,7 @@
         <button id="btnMobileMenu" class="ghost icon-btn mobile-menu-btn" aria-label="모듈 목록 열기">☰</button>
         <div class="topbar-heading">
           <h1 class="topbar-title">
-            <span id="activeModCode" class="badge">M01</span>
+            <span id="activeModCode" class="mod-code-label">M01</span>
             <span id="activeModTitle">신체·생물학·흉터/후유증·컨디션 변조</span>
           </h1>
           <div id="activeModDesc" class="topbar-desc"></div>
@@ -67,37 +68,37 @@
       </div>
 
       <div class="topbar-right">
-        <div class="topbar-meter" title="기초선 달성률(다음 모듈 추천 기준) 및 무한 증식 노드 수">
+        <div class="topbar-meter" title="기초선 달성률 및 누적 노드 수">
           <div class="topbar-meter-head">
             <span id="meterTurns">0tok · 노드 0개</span>
-            <span id="meterStatus" class="badge green">기초 0%</span>
+            <span id="meterStatus" class="meter-status-text">기초 0%</span>
           </div>
           <div class="meter-bar">
             <div id="meterFill" class="meter-fill"></div>
           </div>
         </div>
 
-        <div id="syncBadge" class="sync-badge offline" title="구글 드라이브 양방향 동기화 상태">
+        <div id="syncBadge" class="sync-badge offline" title="구글 드라이브 동기화 상태">
           <span class="sync-dot"></span>
           <span id="syncBadgeText">오프라인</span>
         </div>
 
         <div class="topbar-actions">
-          <button id="btnGoogleAuth" class="cyan-btn" title="Google 계정으로 드라이브 직접 연결 (Apps Script 재배포 불필요)">🔑 Google 로그인</button>
-          <button id="btnQuickCloudSave" class="success" title="수동 클라우드 저장: 현재 전체 상태를 구글 드라이브에 즉시 저장">☁️ 저장</button>
-          <button id="btnOpenDataModal" title="로컬 파일 · 드라이브 동기화 · 과거 버전 복구 · Obsidian Vault">📦 데이터</button>
-          <button id="btnOpenSettingsModal" title="AI 모델 라우팅 · 드라이브 · 자동 업데이트 · 시스템 설정">⚙️ 설정</button>
+          <button id="btnGoogleAuth" class="cyan-btn" title="Google 계정으로 드라이브 직접 연결">Google 로그인</button>
+          <button id="btnQuickCloudSave" class="primary" title="현재 전체 상태를 구글 드라이브에 즉시 저장">클라우드 저장</button>
+          <button id="btnOpenDataModal" title="로컬 백업 · 드라이브 복구 · Obsidian Vault 내보내기">데이터</button>
+          <button id="btnOpenSettingsModal" title="AI 모델 라우팅 · 드라이브 · 자동 업데이트 · 시스템 설정">설정</button>
           <button id="btnForceRollover" class="ghost icon-btn" title="현재 모듈의 앞부분 대화를 요약 압축하여 컨텍스트 희석 방지" aria-label="대화 맥락 압축">🗜️</button>
-          <button id="btnSaveAndExit" class="danger icon-btn" title="현재 상태를 자동 저장한 뒤 안전하게 종료" aria-label="저장 후 종료">⏻</button>
+          <button id="btnSaveAndExit" class="danger icon-btn" title="현재 상태를 자동 저장한 뒤 안전하게 종료" aria-label="자동 저장 후 종료">⏻</button>
         </div>
       </div>
     </header>
 
-    <!-- LIVE APP UPDATE BANNER (GitHub Pages version.json) -->
-    <div id="updateBanner" class="update-banner">
+    <!-- LIVE APP UPDATE BANNER (GitHub Pages version.json + GitHub Raw Fast-Detect) -->
+    <div id="updateBanner" class="update-banner" role="region" aria-label="새 버전 업데이트 알림">
       <div class="update-banner-text" id="updateBannerText"></div>
       <div class="alert-actions">
-        <button id="btnApplyAppUpdate" class="primary">🚀 저장 후 지금 업데이트</button>
+        <button id="btnApplyAppUpdate" class="primary">🚀 지금 즉시 업데이트</button>
         <button id="btnDismissUpdate" class="ghost">나중에</button>
       </div>
     </div>
@@ -105,10 +106,10 @@
     <!-- MODULE SUFFICIENCY COMPLETE BANNER -->
     <div id="sufficiencyBanner" class="sufficiency-banner">
       <div class="sufficiency-text" id="sufficiencyBannerText">
-        ✅ [M01] 최소 기초선 달성 ✓ — 다음 모듈로 이동하거나, 현재 모듈에서 노드를 계속 무한 확장할 수 있습니다.
+        [M01] 최소 기초선 달성 완료 · 다음 모듈로 이동하거나 현재 모듈에서 노드를 계속 확장할 수 있습니다.
       </div>
       <div class="alert-actions">
-        <button id="btnNextIncompleteModule" class="success">다음 추천 모듈로 이동하기 →</button>
+        <button id="btnNextIncompleteModule" class="success">다음 추천 모듈로 이동 →</button>
       </div>
     </div>
 
@@ -117,18 +118,18 @@
       <div id="blindSpotBar" class="blindspot-bar">
         <div class="blindspot-bar-head">
           <div class="blindspot-bar-title-wrap">
-            <span id="blindSpotBarCount" class="blindspot-count-badge">🎯 사각지대 0개</span>
-            <span id="blindSpotActiveSummary" class="blindspot-summary-text">항목을 골라 해당 사각지대만 집중 답변할 수 있습니다.</span>
+            <span id="blindSpotBarCount" class="blindspot-count-badge">미탐색 사각지대 0개</span>
+            <span id="blindSpotActiveSummary" class="blindspot-summary-text">항목을 선택해 해당 사각지대만 집중 답변할 수 있습니다.</span>
           </div>
-          <button id="btnToggleBlindSpotBar" class="xs-btn" title="사각지대 목록 펼치기/접기">▾ 펼치기</button>
+          <button id="btnToggleBlindSpotBar" class="xs-btn" title="사각지대 목록 펼치기/접기">펼치기</button>
         </div>
         <div id="blindSpotTargetBanner" class="blindspot-target-banner">
           <div class="blindspot-target-info">
-            <span class="blindspot-target-pill">집중 답변 중</span>
+            <span class="blindspot-target-pill">집중 답변</span>
             <span id="blindSpotTargetText" class="blindspot-target-text"></span>
           </div>
           <div class="blindspot-target-actions">
-            <button id="btnResolveTargetBlindSpot" class="xs-btn success" title="이 사각지대를 해소 완료 처리하고 목록에서 제거">✓ 해소 완료</button>
+            <button id="btnResolveTargetBlindSpot" class="xs-btn success" title="이 사각지대를 해소 완료 처리하고 목록에서 제거">해소 완료</button>
             <button id="btnClearTargetBlindSpot" class="xs-btn" title="집중 모드 해제 (목록에는 유지)">해제</button>
           </div>
         </div>
@@ -143,81 +144,81 @@
 
       <div class="composer-area">
         <div class="composer-inner">
-          <div class="quick-cmds">
-            <button class="cmd-chip" data-cmd="/깊게">/깊게</button>
-            <button class="cmd-chip" data-cmd="/신체·트라우마">/신체·트라우마</button>
-            <button class="cmd-chip" data-cmd="/익명인물">/익명인물</button>
-            <button class="cmd-chip" data-cmd="/모순감사">/모순감사</button>
-            <button class="cmd-chip" data-cmd="/우회투사">/우회투사</button>
-            <button class="cmd-chip" data-cmd="/가면스위치">/가면스위치</button>
-            <button class="cmd-chip" data-cmd="/다음">/다음</button>
-            <button class="cmd-chip" data-cmd="/패스">/패스</button>
-          </div>
-
-          <div id="imgPreviewBar" class="img-preview-bar">
-            <img id="imgPreviewEl" src="" alt="첨부 이미지 미리보기" />
-            <div class="img-preview-info">
-              <div id="imgPreviewName" class="img-preview-name"></div>
-              <input id="imgCaptionInput" type="text" placeholder="이 이미지의 맥락 / 당시 감정 / 촬영 시기를 짧게 적어주세요" />
-            </div>
-            <button id="btnClearImg" class="danger">제거</button>
-          </div>
-
-          <div id="voiceStatusBar" class="voice-bar" aria-live="polite">
-            <div class="voice-bar-left">
-              <span id="voiceDot" class="voice-dot"></span>
-              <div id="voiceMeterBars" class="voice-meter" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
+          <div class="composer-dock">
+            <div id="imgPreviewBar" class="img-preview-bar">
+              <img id="imgPreviewEl" src="" alt="첨부 이미지 미리보기" />
+              <div class="img-preview-info">
+                <div id="imgPreviewName" class="img-preview-name"></div>
+                <input id="imgCaptionInput" type="text" placeholder="이미지의 맥락, 당시 감정, 촬영 시기를 짧게 적어주세요" />
               </div>
-              <span id="voiceStatusText" class="voice-status-text">🎙️ 핸즈프리 보이스 대기 중…</span>
+              <button id="btnClearImg" class="danger xs-btn">제거</button>
             </div>
-            <div class="voice-bar-actions">
-              <button id="btnVoiceReadLast" class="xs-btn" title="방금 AI 질문을 Gemini 음성으로 듣기">🔊 질문 듣기</button>
-              <button id="btnVoiceRetry" class="xs-btn" style="display:none;" title="방금 말하던 내용을 버리고 처음부터 다시 말하기">↩️ 다시 말하기</button>
-              <button id="btnVoiceSendNow" class="xs-btn primary" style="display:none;" title="침묵을 기다리지 않고 지금 바로 전송">📤 지금 전송</button>
-              <button id="btnVoiceAbort" class="xs-btn danger" style="display:none;" title="AI 생각 중지 후 바로 다시 말하기">⏹️ 생각 중지</button>
-              <button id="btnVoiceStopSpeak" class="xs-btn" style="display:none;" title="AI 음성 읽기 중지 후 바로 듣기">⏭️ 읽기 중지</button>
-              <button id="btnVoiceOff" class="xs-btn danger" title="핸즈프리 보이스 모드 종료">⏹️ 끄기</button>
-            </div>
-          </div>
 
-          <div class="composer-row">
-            <textarea id="answerInput" class="input-box" placeholder="질문에 대한 답변을 날것 그대로 입력하세요..."></textarea>
-            <div class="composer-btns">
-              <input type="file" id="imgFileInput" accept="image/*" style="display:none;" />
-              <div class="composer-btn-subrow">
-                <button id="btnVoiceMode" title="핸즈프리 Gemini 보이스 인터뷰 켜기/끄기 (자동 침묵 감지 전송 + Gemini 음성 질문)">🎙️ 보이스</button>
-                <button id="btnAttachImg" title="사진·스크린샷 첨부 및 시각 자료 인덱스 등록">🖼️ 이미지</button>
+            <div id="voiceStatusBar" class="voice-bar" aria-live="polite">
+              <div class="voice-bar-left">
+                <span id="voiceDot" class="voice-dot"></span>
+                <div id="voiceMeterBars" class="voice-meter" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                </div>
+                <span id="voiceStatusText" class="voice-status-text">핸즈프리 보이스 대기 중…</span>
               </div>
-              <button id="btnSend" class="primary">답변 전송</button>
+              <div class="voice-bar-actions">
+                <button id="btnVoiceReadLast" class="xs-btn" title="방금 AI 질문을 Gemini 음성으로 듣기">질문 듣기</button>
+                <button id="btnVoiceRetry" class="xs-btn" style="display:none;" title="방금 말하던 내용을 버리고 처음부터 다시 말하기">다시 말하기</button>
+                <button id="btnVoiceSendNow" class="xs-btn primary" style="display:none;" title="침묵을 기다리지 않고 지금 바로 전송">지금 전송</button>
+                <button id="btnVoiceAbort" class="xs-btn danger" style="display:none;" title="AI 생각 중지 후 바로 다시 말하기">생각 중지</button>
+                <button id="btnVoiceStopSpeak" class="xs-btn" style="display:none;" title="AI 음성 읽기 중지 후 바로 듣기">읽기 중지</button>
+                <button id="btnVoiceOff" class="xs-btn danger" title="핸즈프리 보이스 모드 종료">끄기</button>
+              </div>
+            </div>
+
+            <textarea id="answerInput" class="input-box" placeholder="질문에 대한 답변을 다듬지 말고 날것 그대로 입력하세요..."></textarea>
+
+            <div class="composer-toolbar">
+              <div class="quick-cmds" aria-label="정밀 질문 기법 단축어">
+                <button class="cmd-chip" data-cmd="/깊게">/깊게</button>
+                <button class="cmd-chip" data-cmd="/신체·트라우마">/신체·트라우마</button>
+                <button class="cmd-chip" data-cmd="/익명인물">/익명인물</button>
+                <button class="cmd-chip" data-cmd="/모순감사">/모순감사</button>
+                <button class="cmd-chip" data-cmd="/우회투사">/우회투사</button>
+                <button class="cmd-chip" data-cmd="/가면스위치">/가면스위치</button>
+                <button class="cmd-chip" data-cmd="/다음">/다음</button>
+                <button class="cmd-chip" data-cmd="/패스">/패스</button>
+              </div>
+              <div class="composer-btns">
+                <input type="file" id="imgFileInput" accept="image/*" style="display:none;" />
+                <button id="btnVoiceMode" class="ghost-action" title="핸즈프리 Gemini 보이스 인터뷰 켜기/끄기">보이스</button>
+                <button id="btnAttachImg" class="ghost-action" title="사진·스크린샷 첨부 및 시각 자료 등록">이미지</button>
+                <button id="btnSend" class="primary">답변 전송</button>
+              </div>
             </div>
           </div>
           <div class="composer-hint">
-            <span>Enter 전송 · Shift+Enter 줄바꿈 · 🎙️ 보이스 모드에서 Space로 AI 읽기 건너뛰기</span>
-            <span>ZERO_PRIOR · 3대 데이터 충족 시 자동 완료 배너</span>
+            <span>Enter 전송 · Shift+Enter 줄바꿈 · 보이스 모드 중 Space로 읽기 건너뛰기</span>
+            <span>ZERO_PRIOR 무가정 심문 엔진</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- VIEW 2: MULTIMODAL DATA INGEST LAB (5 PIPELINES) -->
+    <!-- VIEW 2: MULTIMODAL DATA INGEST LAB -->
     <section id="view-corpus" class="view">
       <div class="scroll-pane narrow-pane">
         <div class="ingest-subtabs" role="tablist">
-          <button class="ingest-tab active" data-ingest="kakao">💬 카톡 파서</button>
-          <button class="ingest-tab" data-ingest="youtube">▶️ 유튜브 활동</button>
-          <button class="ingest-tab" data-ingest="sms">📞 문자·통화</button>
-          <button class="ingest-tab" data-ingest="audio">🎙️ 음성 청취</button>
-          <button class="ingest-tab" data-ingest="photos">📷 신체사진 갤러리</button>
-          <button class="ingest-tab" data-ingest="raw">📝 자유 원문</button>
+          <button class="ingest-tab active" data-ingest="kakao">카톡 대화</button>
+          <button class="ingest-tab" data-ingest="youtube">유튜브 활동</button>
+          <button class="ingest-tab" data-ingest="sms">문자·통화</button>
+          <button class="ingest-tab" data-ingest="audio">음성 청취</button>
+          <button class="ingest-tab" data-ingest="photos">신체사진</button>
+          <button class="ingest-tab" data-ingest="raw">자유 원문</button>
         </div>
 
         <!-- SUBTAB 1: KAKAOTALK PARSER -->
         <div class="ingest-panel active" id="ingest-kakao">
           <div class="card">
-            <h3>1. 카카오톡 대화 내보내기 파서 <span class="badge cyan">로컬 0원 정량 집계 + 핵심 3구간 AI 해부</span></h3>
+            <h3>카카오톡 대화 정량·심리 해부</h3>
             <p class="help-text card-desc">
-              카톡 내보내기(<code>.txt</code> / <code>.csv</code>)에서 <strong>본인 발화만 분리</strong>하고 상대방 말은 직전 트리거(Trigger)로 매핑합니다. 로컬 JS가 총 발화 수·시간대·평균 답장 간격·종결어미/초성 TOP 15를 먼저 0원으로 계산한 뒤, 감정·갈등·가면 변화가 큰 핵심 3구간만 AI에 전달해 <code>M13</code> 및 관련 모듈에 병합합니다.
+              카톡 내보내기(<code>.txt</code> / <code>.csv</code>)에서 <strong>본인 발화만 분리</strong>하고 상대방 말은 직전 트리거로 매핑합니다. 로컬에서 발화 수·시간대·답장 간격·종결어미 TOP 15를 비용 없이 집계한 뒤, 감정·갈등 변화가 큰 핵심 3구간만 AI로 분석해 병합합니다.
             </p>
             <div class="grid-2-uneven">
               <div class="form-group">
@@ -234,8 +235,8 @@
               <textarea id="kakaoRawInput" rows="7" placeholder="[홍길동] [오후 11:20] 아 진짜 피곤하네ㅋㅋ..."></textarea>
             </div>
             <div class="btn-row">
-              <button id="btnParseKakaoLocal">1단계: 로컬 0원 정량 지문 미리보기</button>
-              <button id="btnAnalyzeKakao" class="primary">2단계: 정량 지문 + 핵심 3구간 AI 해부 &amp; 병합</button>
+              <button id="btnAnalyzeKakao" class="primary">정량 지문 + 핵심 3구간 AI 해부 및 병합</button>
+              <button id="btnParseKakaoLocal">로컬 0원 정량 지문 미리보기</button>
             </div>
           </div>
           <div class="card" id="kakaoResultCard" style="display:none;">
@@ -247,9 +248,9 @@
         <!-- SUBTAB 2: YOUTUBE ACTIVITY PARSER -->
         <div class="ingest-panel" id="ingest-youtube">
           <div class="card">
-            <h3>2. 유튜브 댓글·검색·시청 활동 파서 <span class="badge cyan">M09 · M11 · M13 자동 분류</span></h3>
+            <h3>유튜브 댓글·검색·시청 활동 분석</h3>
             <p class="help-text card-desc">
-              Google Takeout 내보내기(<code>.json</code> / <code>.html</code> / <code>.csv</code>) 또는 직접 복사한 댓글·검색 기록을 투입하면 관심사 도파민 회로(<code>M09</code>), 익명 온라인 가면(<code>M13</code>), 냉소적 속내·사상(<code>M11</code>)으로 자동 분류 병합합니다.
+              Google Takeout 내보내기(<code>.json</code> / <code>.html</code> / <code>.csv</code>) 또는 복사한 댓글·검색 기록을 분석해 도파민 보상 회로(<code>M09</code>), 익명 온라인 가면(<code>M13</code>), 냉소적 속내·사상(<code>M11</code>)으로 자동 분류 병합합니다.
             </p>
             <div class="form-group">
               <label for="ytFileInput">Google Takeout 파일 업로드 (.json / .html / .csv)</label>
@@ -260,7 +261,7 @@
               <textarea id="ytRawInput" rows="7" placeholder="유튜브 댓글 원문이나 시청/검색 기록을 붙여넣으세요..."></textarea>
             </div>
             <div class="btn-row">
-              <button id="btnAnalyzeYoutube" class="primary">유튜브 활동 해부 &amp; M09/M11/M13 분산 병합</button>
+              <button id="btnAnalyzeYoutube" class="primary">유튜브 활동 해부 및 M09·M11·M13 병합</button>
             </div>
           </div>
           <div class="card" id="ytResultCard" style="display:none;">
@@ -272,9 +273,9 @@
         <!-- SUBTAB 3: SMS & CALL LOG PARSER -->
         <div class="ingest-panel" id="ingest-sms">
           <div class="card">
-            <h3>3. 문자(SMS)·통화 기록 파서 <span class="badge cyan">M05 관계등급 · M13 연락 알고리즘</span></h3>
+            <h3>문자·통화 연락 패턴 분석</h3>
             <p class="help-text card-desc">
-              문자·통화 백업 파일(<code>.csv</code> / <code>.xml</code>) 또는 텍스트를 넣으면 로컬 JS가 발신/수신 비율, 심야 연락, 부재중 회피 경향, 최다 연락 대상을 집계한 뒤 AI가 인간관계 등급(<code>M05</code>)과 연락 알고리즘(<code>M13</code>)으로 추출합니다.
+              문자·통화 백업 파일(<code>.csv</code> / <code>.xml</code>) 또는 텍스트에서 발신/수신 비율, 심야 연락, 부재중 회피 경향, 최다 연락 대상을 집계한 뒤 인간관계 등급(<code>M05</code>)과 연락 알고리즘(<code>M13</code>)을 추출합니다.
             </p>
             <div class="form-group">
               <label for="smsFileInput">문자·통화 백업 파일 (.csv / .xml / .txt)</label>
@@ -285,7 +286,7 @@
               <textarea id="smsRawInput" rows="7" placeholder="발신/수신 통화 기록이나 문자 내역을 붙여넣으세요..."></textarea>
             </div>
             <div class="btn-row">
-              <button id="btnAnalyzeSms" class="primary">문자·통화 정량 집계 &amp; M05/M13 자동 병합</button>
+              <button id="btnAnalyzeSms" class="primary">문자·통화 정량 집계 및 M05·M13 병합</button>
             </div>
           </div>
           <div class="card" id="smsResultCard" style="display:none;">
@@ -297,9 +298,9 @@
         <!-- SUBTAB 4: AUDIO VOICE LISTENER -->
         <div class="ingest-panel" id="ingest-audio">
           <div class="card">
-            <h3>4. 음성 녹음 파일 청취기 <span class="badge purple">Gemini 멀티모달 직접 청취 · 최대 15MB</span></h3>
+            <h3>음성 녹음 직접 청취 및 음성 지문 추출</h3>
             <p class="help-text card-desc">
-              본인 목소리 녹음(<code>.m4a</code>, <code>.mp3</code>, <code>.wav</code>, <code>.ogg</code>)을 올리면 Gemini가 오디오를 직접 듣고 ① <strong>음성 지문</strong>(말속도, 톤, 한숨·침묵·웃음, 당황 시 떨림/빨라짐 Tell) ② <strong>전사 텍스트</strong> ③ <strong>감정·가면 규칙</strong>을 추출합니다. 용량 폭증 방지를 위해 무거운 오디오 원본은 DB에 저장하지 않고 추출된 지문·텍스트만 영구 보관합니다.
+              본인 목소리 녹음(<code>.m4a</code>, <code>.mp3</code>, <code>.wav</code>, <code>.ogg</code> · 최대 15MB)을 Gemini가 직접 청취하여 말속도·톤·침묵·당황 시 떨림 등 <strong>음성 지문</strong>, 전사 텍스트, 감정·가면 규칙을 추출합니다. 오디오 원본은 저장하지 않아 용량을 차지하지 않습니다.
             </p>
             <div class="grid-2-uneven">
               <div class="form-group">
@@ -311,9 +312,9 @@
                 <input type="text" id="audioContextInput" placeholder="예: 혼자 밤에 생각 정리하며 녹음 / 친구와 통화 중" />
               </div>
             </div>
-            <div id="audioFileStatus" class="status-strip" style="margin-bottom:12px;">선택된 음성 파일 없음</div>
+            <div id="audioFileStatus" class="status-strip" style="margin-bottom:14px;">선택된 음성 파일 없음</div>
             <div class="btn-row">
-              <button id="btnAnalyzeAudio" class="primary">Gemini로 음성 직접 청취 &amp; 음성 지문 아카이빙</button>
+              <button id="btnAnalyzeAudio" class="primary">음성 직접 청취 및 음성 지문 아카이빙</button>
             </div>
           </div>
           <div class="card" id="audioResultCard" style="display:none;">
@@ -325,23 +326,26 @@
         <!-- SUBTAB 5: MULTI BODY PHOTO COMPRESSED GALLERY -->
         <div class="ingest-panel" id="ingest-photos">
           <div class="card">
-            <h3>5. 다중 신체사진 압축 갤러리 <span class="badge green">Canvas 자동 압축(1280px WebP/JPEG) · M01 직결</span></h3>
+            <h3>신체·외형 사진 경량 아카이브</h3>
             <p class="help-text card-desc">
-              여러 장의 신체사진·흉터·외형 기록을 한 번에 선택하면 브라우저 <code>&lt;canvas&gt;</code>가 장변 최대 1280px(품질 0.8)로 자동 경량 압축합니다. 각 사진의 촬영 부위·시기·코멘트를 입력해 저장하면 <code>M01</code>과 <code>visual_assets</code>에 영구 등록됩니다.
+              여러 장의 신체사진·흉터·외형 기록을 선택하면 브라우저 <code>&lt;canvas&gt;</code>가 장변 최대 1280px(품질 0.8)로 자동 압축합니다. 촬영 부위·시기·코멘트를 입력해 저장하면 <code>M01</code>과 <code>visual_assets</code>에 영구 등록됩니다.
             </p>
             <div class="form-group">
               <label for="bodyPhotoMultiInput">신체사진 다중 선택 (여러 장 동시 업로드 가능)</label>
               <input type="file" id="bodyPhotoMultiInput" accept="image/*" multiple />
             </div>
             <div id="pendingPhotosQueue" class="photo-queue"></div>
-            <div class="btn-row" id="pendingPhotosActions" style="display:none; margin-top:10px;">
-              <button id="btnSaveBodyPhotos" class="primary">압축된 사진 전체 M01 &amp; visual_assets에 등록</button>
+            <div class="btn-row" id="pendingPhotosActions" style="display:none; margin-top:12px;">
+              <button id="btnSaveBodyPhotos" class="primary">압축된 사진 전체 M01 및 시각 자산에 등록</button>
               <button id="btnClearBodyPhotos" class="danger">대기열 비우기</button>
             </div>
           </div>
 
           <div class="card">
-            <h3>등록된 M01 신체사진 갤러리 <span id="bodyGalleryCount" class="badge">0장</span></h3>
+            <div class="card-head-inline">
+              <h3>등록된 M01 신체사진 갤러리</h3>
+              <span id="bodyGalleryCount" class="meta-counter">0장</span>
+            </div>
             <div id="bodyPhotoGallery" class="photo-gallery-grid">
               <div class="empty-note">아직 등록된 신체사진이 없습니다.</div>
             </div>
@@ -351,7 +355,10 @@
         <!-- SUBTAB 6: FREE RAW TEXT INGESTOR -->
         <div class="ingest-panel" id="ingest-raw">
           <div class="card">
-            <h3>6. 자유 원문 로그 해부기 (일기 · 메모 · 이메일 · 글) <span class="badge cyan">자기보고 편향 돌파</span></h3>
+            <h3>일기·메모·자유 원문 해부</h3>
+            <p class="help-text card-desc">
+              과거에 실제로 작성한 일기, 메모, 메신저, 커뮤니티 글을 다듬지 않고 투입하면 자기보고 편향 없이 무의식적 패턴과 언어 지문을 추출해 관련 모듈에 분산 병합합니다.
+            </p>
             <div class="grid-2-uneven">
               <div class="form-group">
                 <label for="corpusSourceType">원문 출처 / 상대방 유형</label>
@@ -374,7 +381,7 @@
               <textarea id="corpusRawInput" rows="8" placeholder="교정하거나 다듬지 말고 실제 작성한 원문을 그대로 붙여넣으세요..."></textarea>
             </div>
             <div class="btn-row">
-              <button id="btnAnalyzeCorpus" class="primary">API로 원문 해부 &amp; 모듈 분산 병합</button>
+              <button id="btnAnalyzeCorpus" class="primary">원문 해부 및 모듈 분산 병합</button>
               <button id="btnCopyCorpusPrompt">외부 채팅용 원문 해부 프롬프트 복사</button>
             </div>
           </div>
@@ -391,8 +398,8 @@
       <div class="scroll-pane">
         <div class="vault-header">
           <div class="vault-title-wrap">
-            <strong id="vaultHeaderTitle" class="vault-title">M01 아카이브 볼트</strong>
-            <span id="vaultStats" class="badge"></span>
+            <h2 id="vaultHeaderTitle" class="vault-title">M01 아카이브 볼트</h2>
+            <span id="vaultStats" class="meta-counter"></span>
           </div>
           <div class="btn-row">
             <button id="btnDownloadModMd">이 모듈 .md 다운로드</button>
@@ -407,9 +414,9 @@
     <section id="view-sim" class="view">
       <div class="scroll-pane narrow-pane">
         <div class="card">
-          <h3>제2의 나 (Digital Twin) 시뮬레이터 &amp; 오차 역전파 <span class="badge purple">Auto-Neon 통합 추론</span></h3>
+          <h3>제2의 나 (Digital Twin) 시뮬레이션 및 오차 교정</h3>
           <p class="help-text card-desc">
-            7종 상대방 가면 스위치 × 6종 내부 컨디션 상태 × 로드 계층을 조합해 시뮬레이션합니다. 계정에 <code>gemini-4-neon</code>이 있고 자동 승격이 켜져 있으면 자동으로 Neon(Thinking: High)으로 추론합니다.
+            7종 사회적 가면 스위치와 6종 내부 컨디션 상태를 조합해 실제 반응과 내면 독백을 재현합니다. 계정에 <code>gemini-4-neon</code>이 있고 자동 승격이 활성화된 경우 고차원 추론을 자동 수행합니다.
           </p>
 
           <div class="grid-3-sim">
@@ -459,19 +466,22 @@
         </div>
 
         <div class="card" id="simOutputCard" style="display:none;">
-          <h3>시뮬레이션 출력 결과 <span id="simModelBadge" class="badge cyan"></span></h3>
+          <div class="card-head-inline">
+            <h3>시뮬레이션 출력 결과</h3>
+            <span id="simModelBadge" class="meta-counter"></span>
+          </div>
           <div id="simOutputText" class="pre-wrap-text"></div>
 
           <div class="calib-box">
-            <h3>오차 역전파 교정 (Self-Calibration) <span class="badge green">클론 정밀도 학습</span></h3>
+            <h3>오차 역전파 교정</h3>
             <p class="help-text card-desc">
-              시뮬레이션 결과가 실제 나와 다르다면 차이점을 적어 즉시 해당 모듈의 영구 If-Then 규칙으로 역반영하세요.
+              시뮬레이션 결과가 실제 나와 다르다면 차이점을 적어 즉시 해당 모듈의 영구 If-Then 규칙으로 반영하세요.
             </p>
             <div class="grid-2-uneven">
               <select id="calibTargetMod"></select>
               <input type="text" id="calibDeltaInput" placeholder="실제 나와의 차이점 / 교정 규칙 (예: 자존심 상할 땐 길게 반박 안 하고 읽씹 후 거리둠)" />
             </div>
-            <div class="btn-row" style="margin-top:8px;">
+            <div class="btn-row" style="margin-top:10px;">
               <button id="btnApplyCalibration" class="success">오차 교정 규칙 영구 아카이빙</button>
             </div>
           </div>
@@ -499,11 +509,11 @@
             <label class="graph-toggle-lbl"><input type="checkbox" id="graphShowLing" /> 언어지문</label>
           </div>
           <div class="graph-controls">
-            <span id="graphStatsPill" class="badge cyan">노드 0개 · 연결선 0개</span>
-            <button id="btnGraphResetLayout" title="물리 시뮬레이션 재배치">⚡ 재배치</button>
-            <button id="btnGraphFit" title="그래프 전체 화면 맞춤">🔭 맞춤</button>
-            <button id="btnGraphExportObsidian" class="success" title="옵시디언(.obsidian 포함)에서 바로 열 수 있는 Vault .zip 다운로드">📦 Obsidian Vault (.zip)</button>
-            <button id="btnGraphObsidianGuide" class="cyan-btn" title="회원가입 없이 무료로 옵시디언 여는 법">📖 사용 가이드</button>
+            <span id="graphStatsPill" class="meta-counter">노드 0개 · 연결선 0개</span>
+            <button id="btnGraphResetLayout" title="물리 시뮬레이션 재배치">재배치</button>
+            <button id="btnGraphFit" title="그래프 전체 화면 맞춤">화면 맞춤</button>
+            <button id="btnGraphExportObsidian" class="primary" title="옵시디언(.obsidian 포함)에서 바로 열 수 있는 Vault .zip 다운로드">Obsidian Vault (.zip)</button>
+            <button id="btnGraphObsidianGuide" title="회원가입 없이 무료로 옵시디언 여는 법">사용 가이드</button>
           </div>
         </div>
 
@@ -511,20 +521,20 @@
           <div class="graph-stage">
             <canvas id="brainGraphCanvas"></canvas>
             <div class="graph-legend">
-              <span class="legend-item"><span class="legend-dot" style="background:#58a6ff"></span>모듈 허브</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#a78bfa"></span>개념 [[허브]]</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>모듈 허브</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#14b8a6"></span>개념 [[허브]]</span>
               <span class="legend-item"><span class="legend-dot" style="background:#38bdf8"></span>인과·기원</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#f5b942"></span>If-Then 규칙</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#ff7b72"></span>트라우마·신체</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#c084fc"></span>가면·변조</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#eab308"></span>If-Then 규칙</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#fb7185"></span>트라우마·신체</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#60a5fa"></span>가면·변조</span>
               <span class="legend-item"><span class="legend-dot" style="background:#f43f5e"></span>자기모순</span>
-              <span class="legend-item"><span class="legend-dot" style="background:#3fb950"></span>핵심 팩트</span>
+              <span class="legend-item"><span class="legend-dot" style="background:#22c55e"></span>핵심 팩트</span>
             </div>
           </div>
 
           <aside class="graph-inspector">
             <div class="graph-inspector-head">
-              <span>🧩 선택된 노드 &amp; [[백링크]]</span>
+              <span>선택된 노드 및 [[백링크]]</span>
             </div>
             <div id="graphInspectorBody" class="graph-inspector-body">
               <div class="empty-note">그래프의 노드를 클릭하면 상세 내용과 연결된 백링크를 탐색할 수 있습니다.</div>
@@ -540,48 +550,48 @@
 <div id="dataModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="dataModalTitle">
   <div class="modal modal-lg">
     <div class="modal-head">
-      <span id="dataModalTitle">📦 데이터 관리 (백업 · 복원 · 드라이브 동기화 · Obsidian Vault)</span>
-      <button id="btnCloseDataModal" class="ghost" aria-label="닫기">✕</button>
+      <span id="dataModalTitle">데이터 백업 · 드라이브 동기화 · Obsidian Vault</span>
+      <button id="btnCloseDataModal" class="ghost icon-btn" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
       <div class="modal-section">
-        <h4>1. 내 PC 로컬 파일 저장 / Obsidian Vault 내보내기 (v4.0 ~ v6.3.0 호환)</h4>
-        <p class="help-text">설정, 13개 모듈 데이터, 압축 이미지를 저장하거나 옵시디언 전용 <code>[[위키링크]]</code> Vault(.zip)로 내보냅니다.</p>
+        <h4>구글 드라이브 클라우드 동기화 및 과거 버전 복구</h4>
+        <p class="help-text">기숙사 노트북과 데스크톱·태블릿 간 <code>페르소나/00_페르소나_데이터_및_문서</code> 폴더와 OAuth 2.0 직접 연동으로 무손실 합병 동기화합니다.</p>
         <div class="btn-row">
-          <button id="btnExportJsonBackup" class="primary">💾 로컬 파일로 저장 (.json)</button>
-          <button id="btnRestoreJson" class="cyan-btn">📂 로컬 파일 불러오기 (.json)</button>
-          <input type="file" id="restoreFileInput" accept=".json" style="display:none;" />
-          <button id="btnExportAllMd">📄 전체 마크다운 저장 (.md)</button>
-          <button id="btnExportObsidianVault" class="success">🟣 Obsidian Vault (.zip) 내보내기</button>
-          <button id="btnOpenObsidianGuide">📖 옵시디언 가이드</button>
-        </div>
-      </div>
-
-      <div class="modal-section">
-        <h4>2. 구글 드라이브 클라우드 저장 / 불러오기 <span class="badge green">무손실 합병 보호</span></h4>
-        <p class="help-text">기숙사 노트북 ↔ 집 데스크톱 간 <code>페르소나/00_페르소나_데이터_및_문서</code> 폴더와 OAuth 직접 연동(또는 Apps Script 폴백)으로 안전하게 동기화합니다.</p>
-        <div class="btn-row">
-          <button id="btnGoogleAuthDataModal" class="primary">🔑 Google 계정 연결</button>
-          <button id="btnDrivePushNow" class="success">☁️ 드라이브에 지금 저장 (백업 포함)</button>
-          <button id="btnDrivePullNow" class="cyan-btn">☁️ 드라이브에서 불러오기 (무손실 병합)</button>
-          <button id="btnDriveRecoverRevisions" class="ghost">🕒 과거 버전에서 복구</button>
+          <button id="btnGoogleAuthDataModal" class="primary">Google 계정 연결</button>
+          <button id="btnDrivePushNow" class="success">드라이브에 지금 저장 (백업 포함)</button>
+          <button id="btnDrivePullNow" class="cyan-btn">드라이브에서 불러오기 (무손실 병합)</button>
+          <button id="btnDriveRecoverRevisions">과거 버전에서 복구</button>
         </div>
         <div id="dataSyncMeta" class="status-strip">마지막 동기화 기록 없음</div>
       </div>
 
       <div class="modal-section">
-        <h4>3. 외부 웹 채팅 브릿지 (현재 모듈: <span id="bridgeModLabel">M01</span>)</h4>
+        <h4>로컬 백업 파일 및 Obsidian Vault 내보내기</h4>
+        <p class="help-text">설정, 13개 모듈 데이터, 압축 이미지를 단일 JSON으로 보관하거나 옵시디언 전용 <code>[[위키링크]]</code> Vault(.zip)로 내보냅니다 (v4.0 ~ v6.3.0 호환).</p>
+        <div class="btn-row">
+          <button id="btnExportJsonBackup" class="primary">로컬 파일로 저장 (.json)</button>
+          <button id="btnRestoreJson">로컬 파일 불러오기 (.json)</button>
+          <input type="file" id="restoreFileInput" accept=".json" style="display:none;" />
+          <button id="btnExportAllMd">전체 마크다운 저장 (.md)</button>
+          <button id="btnExportObsidianVault" class="cyan-btn">Obsidian Vault (.zip) 내보내기</button>
+          <button id="btnOpenObsidianGuide">옵시디언 가이드</button>
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <h4>외부 웹 채팅 브릿지 (<span id="bridgeModLabel">M01</span>)</h4>
         <p class="help-text">외부 웹 채팅창에서 사용할 현재 모듈 동기화 프롬프트를 복사하거나 추출된 JSON을 수동 병합합니다.</p>
         <div class="btn-row" style="margin-bottom:10px;">
-          <button id="btnCopyWebBridgePrompt">⑤ 현재 모듈 외부 웹 프롬프트 복사</button>
+          <button id="btnCopyWebBridgePrompt">현재 모듈 외부 웹 프롬프트 복사</button>
           <button id="btnPreviewWebBridgePrompt">프롬프트 미리보기</button>
         </div>
         <div id="webBridgePreviewWrap" style="display:none; margin-bottom:10px;">
           <pre id="webBridgePreviewCode" class="code-block"></pre>
         </div>
-        <div class="form-group" style="margin-bottom:8px;">
+        <div class="form-group" style="margin-bottom:10px;">
           <label for="manualMergeJsonArea">외부 채팅 추출 JSON 수동 병합</label>
-          <textarea id="manualMergeJsonArea" rows="5" placeholder='{"raw_facts":[...], "if_then_rules":[...], "epistemic_masks":[...]}'></textarea>
+          <textarea id="manualMergeJsonArea" rows="4" class="mono-textarea" placeholder='{"raw_facts":[...], "if_then_rules":[...], "epistemic_masks":[...]}'></textarea>
         </div>
         <div class="btn-row">
           <button id="btnManualMergeJson" class="primary">현재 모듈에 JSON 병합</button>
@@ -594,17 +604,73 @@
   </div>
 </div>
 
-<!-- MODAL 2: SETTINGS (4 EXPLICIT SECTIONS — NO HIDDEN PANEL) -->
+<!-- MODAL 2: SETTINGS -->
 <div id="settingsModalBg" class="modal-bg" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
   <div class="modal modal-xl">
     <div class="modal-head">
-      <span id="settingsModalTitle">⚙️ NEURAL ARCHIVE v6.3.0 설정 · 모델 라우팅 · 패치노트 &amp; 시스템 진단</span>
-      <button id="btnCloseSettingsModal" class="ghost" aria-label="닫기">✕</button>
+      <span id="settingsModalTitle">NEURAL ARCHIVE v6.3.0 환경설정 및 시스템 진단</span>
+      <button id="btnCloseSettingsModal" class="ghost icon-btn" aria-label="닫기">✕</button>
     </div>
     <div class="modal-body">
-      <!-- SECTION 1: AI MODEL & TOKEN-OPTIMIZED ROUTING -->
+      <!-- SECTION 1: GOOGLE DRIVE DIRECT OAUTH 2.0 SYNC + AUTO UPDATE -->
       <div class="modal-section">
-        <h4>1. AI 모델 및 6중 토큰 최적화 라우팅 <span class="badge cyan">Eco 초절약 기본 · 암시적 캐싱</span></h4>
+        <h4>구글 드라이브 직접 연동 및 웹 앱 자동 업데이트</h4>
+
+        <div class="oauth-hero-box">
+          <div class="wizard-title">Google OAuth 2.0 직접 연동 (Apps Script 재배포 불필요)</div>
+          <p class="help-text" style="margin:4px 0 12px;">
+            웹 앱(<code>https://parkman9999.github.io/neural-archive/</code>)에서 접속하면 브라우저가 <strong>Google Drive REST API v3</strong>로 직접 마스터 DB·직전 백업·모듈 문서를 안전하게 동기화하며 새 패치를 실시간 감지합니다.
+          </p>
+          <div id="oauthStatusStrip" class="status-strip" style="margin-bottom:12px;">Google 계정 연결 대기 중</div>
+          <div class="btn-row">
+            <button id="btnGoogleAuthSettings" class="primary">Google 계정 연결 및 동기화</button>
+            <button id="btnGoogleLogoutSettings" class="danger" style="display:none;">로그아웃</button>
+            <button id="btnDrivePullFromSettings" class="cyan-btn">드라이브에서 불러오기</button>
+            <button id="btnDrivePushFromSettings" class="success">드라이브에 지금 저장</button>
+            <button id="btnCheckAppUpdate">웹 앱 최신 버전 확인</button>
+          </div>
+          <div class="form-group" style="margin-top:12px; margin-bottom:0;">
+            <label for="cfgGoogleOAuthClientId">Google OAuth 2.0 Client ID (사전 등록 완료 · 수정 불필요)</label>
+            <input type="text" id="cfgGoogleOAuthClientId" placeholder="384694062639-....apps.googleusercontent.com" />
+          </div>
+        </div>
+
+        <div id="settingsSyncInfo" class="status-strip" style="margin-top:10px;">드라이브 동기화 대기 중</div>
+
+        <details id="appsScriptFallbackDetails" class="fallback-details">
+          <summary>Apps Script 폴백 설정 (로컬 <code>file://</code> 오프라인 단일 파일 실행 전용)</summary>
+          <div class="fallback-details-body">
+            <div class="setup-wizard-box">
+              <div class="wizard-title">Apps Script 폴백 배포 안내</div>
+              <ol class="wizard-steps">
+                <li>웹 앱(GitHub Pages) 사용 시에는 <strong>Apps Script 재배포가 영구적으로 불필요</strong>합니다.</li>
+                <li>로컬 <code>file://</code> 단일 HTML로만 실행할 때 아래 버튼으로 <code>google_drive_auto_sync_v6.3.0.js</code>를 복사해 배포하고 웹 앱 URL을 연결하세요.</li>
+              </ol>
+              <div class="btn-row">
+                <button id="btnCopyAndOpenAppsScript" class="primary">동기화 코드 복사 및 Apps Script 열기</button>
+                <button id="btnCopyAppsScriptOnly">코드만 복사</button>
+                <a id="linkAppsScriptDirect" class="btn-link" href="https://script.google.com/d/1lcnDwiMBALtETcVooEYX_buoZPr8pg_gHOhRmdauQdtLP2GNEk_PhJcV/edit" target="_blank" rel="noopener noreferrer">편집기 열기</a>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:12px;">
+              <label for="cfgDriveWebhook">Google Apps Script 웹 앱 URL (폴백용)</label>
+              <div class="inline-row">
+                <input type="text" id="cfgDriveWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
+                <button id="btnSaveAndBootstrapDrive" class="success">저장 및 동기화 개통</button>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="cfgDriveSecret">동기화 식별 키 (SYNC_KEY · 기본값 자동 일치)</label>
+              <input type="password" id="cfgDriveSecret" placeholder="MY_PERSONA_SYNC_KEY" />
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <!-- SECTION 2: AI MODEL & TOKEN-OPTIMIZED ROUTING -->
+      <div class="modal-section">
+        <h4>AI 모델 및 6중 토큰 최적화 라우팅</h4>
         <div class="form-group">
           <label for="cfgProvider">API 공급자 (Provider)</label>
           <select id="cfgProvider">
@@ -624,7 +690,7 @@
             <input type="password" id="cfgApiKey" placeholder="API 키 입력 후 [최신 모델 자동 조회] 클릭" />
             <button id="btnFetchModels" class="cyan-btn">최신 모델 자동 조회</button>
           </div>
-          <div id="modelFetchStatus" class="status-strip">API 키 입력 후 [최신 모델 자동 조회]를 누르면 계정의 최신 모델(Hydrogen/Neon/Flash-Lite 등)을 감지합니다.</div>
+          <div id="modelFetchStatus" class="status-strip">API 키 입력 후 [최신 모델 자동 조회]를 누르면 계정의 사용 가능한 최신 모델을 감지합니다.</div>
         </div>
 
         <div class="grid-2">
@@ -641,30 +707,30 @@
         </div>
 
         <div class="form-group">
-          <label for="cfgCostMode">토큰·비용 최적화 모드 (Google AI Studio 절감 엔진)</label>
+          <label for="cfgCostMode">토큰·비용 최적화 모드</label>
           <select id="cfgCostMode">
-            <option value="eco">⚡ Eco 초절약 (권장 — 일반 대화·텍스트 파싱은 Fast 모델 / 심층·오디오·시뮬레이터만 Primary · 0토큰 자동압축)</option>
-            <option value="balanced">⚖️ Balanced 균형 (대화 Primary · 텍스트 파싱 Fast · 모순 돌파 시에만 Neon)</option>
-            <option value="deep">🧠 Deep 최대 정밀 (전 구간 Primary + 심층 구간 Auto-Neon · AI 맥락 압축)</option>
+            <option value="eco">Eco 초절약 (권장: 일반 대화·텍스트 파싱 Fast / 심층·오디오·시뮬레이터만 Primary · 0토큰 자동압축)</option>
+            <option value="balanced">Balanced 균형 (대화 Primary · 텍스트 파싱 Fast · 모순 돌파 시에만 Neon)</option>
+            <option value="deep">Deep 최대 정밀 (전 구간 Primary + 심층 구간 Auto-Neon · AI 맥락 압축)</option>
           </select>
         </div>
 
         <div class="grid-2">
           <div class="form-group">
-            <label for="cfgThinkingMode">추론 깊이 상한 (Thinking Budget — 출력 5배 과금 제어)</label>
+            <label for="cfgThinkingMode">추론 깊이 상한 (Thinking Budget)</label>
             <select id="cfgThinkingMode">
-              <option value="auto">Auto — 스마트 적응형 (일반 ≤512 / 심층 ≤2048 / 압축·테스트 0 · 권장)</option>
-              <option value="low">Low — 경량 추론 (≤512 토큰)</option>
-              <option value="medium">Medium — 균형 추론 (≤1,536 토큰)</option>
-              <option value="high">High — 심층 추론 (≤6,144 토큰 · 비용 높음)</option>
-              <option value="off">Off — 추론 완전 끄기 (최저 비용)</option>
+              <option value="auto">Auto · 스마트 적응형 (일반 ≤512 / 심층 ≤2048 / 압축·테스트 0 · 권장)</option>
+              <option value="low">Low · 경량 추론 (≤512 토큰)</option>
+              <option value="medium">Medium · 균형 추론 (≤1,536 토큰)</option>
+              <option value="high">High · 심층 추론 (≤6,144 토큰 · 비용 높음)</option>
+              <option value="off">Off · 추론 끄기 (최저 비용)</option>
             </select>
           </div>
           <div class="form-group">
             <label for="cfgCrossAudit">교차 모듈 모순 감사 (Cross-Module Audit)</label>
             <select id="cfgCrossAudit">
-              <option value="on">ON — 연관 상위 4개 모듈만 선택 주입 (토큰 65% 절감 · 권장)</option>
-              <option value="off">OFF — 현재 모듈만 단독 처리 (최저 토큰)</option>
+              <option value="on">ON · 연관 상위 4개 모듈만 선택 주입 (토큰 65% 절감 · 권장)</option>
+              <option value="off">OFF · 현재 모듈만 단독 처리 (최저 토큰)</option>
             </select>
           </div>
         </div>
@@ -675,21 +741,21 @@
             <span><strong>심층 구간 <code>gemini-4-neon</code> 자동 승격 (Balanced / Deep 모드 전용)</strong></span>
           </label>
           <div class="help-text">
-            <code>Eco 초절약</code> 모드에서는 예상치 못한 고비용 방지를 위해 Neon 자동 승격이 차단됩니다. <code>Balanced</code> 또는 <code>Deep</code> 모드에서 체크하면 시뮬레이터·모순 돌파 시 Neon으로 승격합니다.
+            <code>Eco 초절약</code> 모드에서는 예상치 못한 고비용 방지를 위해 자동 승격이 차단됩니다.
           </div>
         </div>
 
-        <div class="btn-row" style="margin-top:10px;">
+        <div class="btn-row" style="margin-top:12px;">
           <button id="btnTestConn" class="cyan-btn">API 연결 테스트</button>
-          <a id="linkAiStudioQuota" class="btn-link" href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer">📊 AI Studio 사용량·한도 대시보드</a>
+          <a id="linkAiStudioQuota" class="btn-link" href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer">AI Studio 사용량·한도 대시보드</a>
         </div>
       </div>
 
-      <!-- SECTION 1.5: GEMINI HANDS-FREE VOICE INTERVIEW -->
+      <!-- SECTION 3: GEMINI HANDS-FREE VOICE INTERVIEW -->
       <div class="modal-section">
-        <h4>🎙️ 핸즈프리 보이스 인터뷰 (VAD 자동 전송 + Gemini Native TTS) <span class="badge cyan">실시간 아카이빙 유지</span></h4>
-        <p class="help-text" style="margin-top:0; margin-bottom:10px;">
-          보이스 모드를 켜두면 <strong>말 시작 자동 감지 → 침묵 시 자동 전송 → Gemini 직접 청취·전사·아카이빙 → Gemini 음성 질문 재생 → 자동 재대기</strong>가 반복됩니다. 녹음 원본 바이너리는 전송 후 즉시 폐기되어 DB 용량과 토큰을 낭비하지 않습니다.
+        <h4>핸즈프리 보이스 인터뷰 (VAD 자동 전송 + Gemini Native TTS)</h4>
+        <p class="help-text" style="margin-top:0; margin-bottom:12px;">
+          보이스 모드를 켜면 <strong>발화 감지 → 침묵 시 자동 전송 → Gemini 직접 청취·전사·아카이빙 → 음성 질문 재생 → 재대기</strong>가 이어집니다. 오디오 바이너리는 전송 직후 폐기되어 저장 용량을 차지하지 않습니다.
         </p>
         <div class="grid-2">
           <div class="form-group">
@@ -702,16 +768,16 @@
             </select>
           </div>
           <div class="form-group">
-            <label for="cfgVoiceName">Gemini 인터뷰어 목소리 (Prebuilt Voice)</label>
+            <label for="cfgVoiceName">인터뷰어 목소리 (Prebuilt Voice)</label>
             <select id="cfgVoiceName">
-              <option value="Kore">Kore — 차분하고 또렷한 여성 톤 (권장)</option>
-              <option value="Aoede">Aoede — 부드럽고 자연스러운 여성 톤</option>
-              <option value="Leda">Leda — 담백하고 정제된 여성 톤</option>
-              <option value="Zephyr">Zephyr — 밝고 경쾌한 중성/여성 톤</option>
-              <option value="Puck">Puck — 경쾌하고 친근한 남성 톤</option>
-              <option value="Charon">Charon — 낮고 차분한 남성 톤</option>
-              <option value="Fenrir">Fenrir — 단단하고 직설적인 남성 톤</option>
-              <option value="Orus">Orus — 안정적이고 깊은 남성 톤</option>
+              <option value="Kore">Kore · 차분하고 또렷한 여성 톤 (권장)</option>
+              <option value="Aoede">Aoede · 부드럽고 자연스러운 여성 톤</option>
+              <option value="Leda">Leda · 담백하고 정제된 여성 톤</option>
+              <option value="Zephyr">Zephyr · 밝고 경쾌한 중성/여성 톤</option>
+              <option value="Puck">Puck · 경쾌하고 친근한 남성 톤</option>
+              <option value="Charon">Charon · 낮고 차분한 남성 톤</option>
+              <option value="Fenrir">Fenrir · 단단하고 직설적인 남성 톤</option>
+              <option value="Orus">Orus · 안정적이고 깊은 남성 톤</option>
             </select>
           </div>
         </div>
@@ -719,10 +785,10 @@
           <div class="form-group">
             <label for="cfgVoiceSilenceMs">말 끝남 자동 전송 대기 시간 (침묵 감지 VAD)</label>
             <select id="cfgVoiceSilenceMs">
-              <option value="1200">1.2초 — 빠른 템포 (짧은 문답용)</option>
-              <option value="1600">1.6초 — 균형 (권장)</option>
-              <option value="2200">2.2초 — 여유 (생각하며 길게 말할 때)</option>
-              <option value="3000">3.0초 — 긴 호흡 (중간 멈춤이 많을 때)</option>
+              <option value="1200">1.2초 · 빠른 템포 (짧은 문답용)</option>
+              <option value="1600">1.6초 · 균형 (권장)</option>
+              <option value="2200">2.2초 · 여유 (생각하며 길게 말할 때)</option>
+              <option value="3000">3.0초 · 긴 호흡 (중간 멈춤이 많을 때)</option>
             </select>
           </div>
           <div class="form-group">
@@ -736,22 +802,22 @@
             </select>
           </div>
         </div>
-        <div class="checkbox-card" style="margin-bottom:10px;">
+        <div class="checkbox-card" style="margin-bottom:12px;">
           <label class="checkbox-label">
             <input type="checkbox" id="cfgVoiceSpeakObservation" />
-            <span><strong>AI의 짧은 관찰(observation) 문장도 질문 앞에 함께 읽기</strong> (끄면 핵심 질문만 간결하게 읽어 응답 속도와 TTS 비용을 절약합니다)</span>
+            <span><strong>AI의 짧은 관찰 문장도 질문 앞에 함께 읽기</strong> (끄면 핵심 질문만 간결하게 읽어 응답 속도와 비용을 절약합니다)</span>
           </label>
         </div>
         <div class="btn-row">
-          <button id="btnTestVoiceTts" class="cyan-btn">🔊 선택한 목소리 미리듣기</button>
+          <button id="btnTestVoiceTts" class="cyan-btn">선택한 목소리 미리듣기</button>
         </div>
       </div>
 
-      <!-- SECTION 2: DATA SUFFICIENCY & SLIDING COMPRESSION -->
+      <!-- SECTION 4: MEMORY COMPRESSION -->
       <div class="modal-section">
-        <h4>2. 토큰 초절감 메모리 분리 · gzip 무손실 저장 <span class="badge green">v6.3.0 2-트랙 압축</span></h4>
-        <p class="help-text" style="margin-top:0; margin-bottom:10px;">
-          화면용 원본 채팅은 <strong>브라우저 내장 gzip으로 80% 압축 저장 후 열 때 100% 원문 복원</strong>되며, AI에게 보내는 기억은 <strong>최근 2~3턴만 원문 유지 + 이전 턴 초압축 + TOON 기호 직렬화</strong>로 입력 토큰을 대폭 절감합니다.
+        <h4>메모리 분리 및 gzip-v1 무손실 압축 저장</h4>
+        <p class="help-text" style="margin-top:0; margin-bottom:12px;">
+          화면용 원본 채팅은 <strong>브라우저 내장 gzip으로 약 80% 압축 저장 후 열 때 100% 원문 복원</strong>되며, AI 기억은 <strong>최근 2~3턴 원문 유지 + 이전 턴 요약 + TOON 직렬화</strong>로 입력 토큰을 절감합니다.
         </p>
         <div class="form-group" style="margin-bottom:0;">
           <label for="cfgContextCompressTokens">AI 기억 자동 초압축 임계 토큰 (기본 3,500 · 또는 3턴 초과 시 자동 압축)</label>
@@ -759,65 +825,9 @@
         </div>
       </div>
 
-      <!-- SECTION 3: GOOGLE DRIVE DIRECT OAUTH 2.0 SYNC + APPS SCRIPT FALLBACK -->
+      <!-- SECTION 5: DIAGNOSTICS & HANDOFF -->
       <div class="modal-section">
-        <h4>3. 구글 드라이브 직접 연동 &amp; 자동 업데이트 <span class="badge green">OAuth 2.0 · Apps Script 재배포 0회</span></h4>
-
-        <div class="oauth-hero-box">
-          <div class="wizard-title">🔐 Google OAuth 2.0 직접 연동 (웹 앱 권장 · 1클릭 완료)</div>
-          <p class="help-text" style="margin:4px 0 10px;">
-            웹 주소(<code>https://parkman9999.github.io/neural-archive/</code>)에서 접속하면 Apps Script 재배포 없이 브라우저가 <strong>Google Drive REST API v3</strong>로 직접 저장·복원·직전 백업·문서 갱신을 처리합니다.
-          </p>
-          <div id="oauthStatusStrip" class="status-strip" style="margin-bottom:10px;">Google 계정 연결 대기 중</div>
-          <div class="btn-row">
-            <button id="btnGoogleAuthSettings" class="primary">🔑 Google 계정 연결 &amp; 동기화</button>
-            <button id="btnGoogleLogoutSettings" class="danger" style="display:none;">로그아웃</button>
-            <button id="btnDrivePullFromSettings" class="cyan-btn">☁️ 드라이브에서 불러오기 (무손실 병합)</button>
-            <button id="btnDrivePushFromSettings" class="success">☁️ 드라이브에 지금 저장</button>
-            <button id="btnCheckAppUpdate">🔄 웹 앱 최신 버전 확인</button>
-          </div>
-          <div class="form-group" style="margin-top:10px; margin-bottom:0;">
-            <label for="cfgGoogleOAuthClientId">Google OAuth 2.0 Client ID (사전 등록 완료 — 수정 불필요)</label>
-            <input type="text" id="cfgGoogleOAuthClientId" placeholder="384694062639-....apps.googleusercontent.com" />
-          </div>
-        </div>
-
-        <div id="settingsSyncInfo" class="status-strip" style="margin-top:10px;">드라이브 동기화 대기 중</div>
-
-        <details id="appsScriptFallbackDetails" class="fallback-details">
-          <summary>🔧 Apps Script 폴백 설정 (로컬 <code>file://</code> 오프라인 파일 실행 시에만 사용)</summary>
-          <div class="fallback-details-body">
-            <div class="setup-wizard-box">
-              <div class="wizard-title">⚡ Apps Script 폴백 배포 가이드 (로컬 file:// 전용)</div>
-              <ol class="wizard-steps">
-                <li>웹 앱(GitHub Pages) 사용 시에는 <strong>Apps Script 재배포가 영구적으로 불필요</strong>합니다.</li>
-                <li>로컬 <code>file://</code> 단일 HTML로만 실행할 때 아래 버튼으로 <code>google_drive_auto_sync_v6.3.0.js</code>를 복사해 배포하고 웹 앱 URL을 연결하세요.</li>
-              </ol>
-              <div class="btn-row">
-                <button id="btnCopyAndOpenAppsScript" class="primary">📋 동기화 코드 복사 &amp; Apps Script 편집기 열기</button>
-                <button id="btnCopyAppsScriptOnly">코드만 복사</button>
-                <a id="linkAppsScriptDirect" class="btn-link" href="https://script.google.com/d/1lcnDwiMBALtETcVooEYX_buoZPr8pg_gHOhRmdauQdtLP2GNEk_PhJcV/edit" target="_blank" rel="noopener noreferrer">🔗 편집기만 열기</a>
-              </div>
-            </div>
-
-            <div class="form-group" style="margin-top:12px;">
-              <label for="cfgDriveWebhook">Google Apps Script 웹 앱 URL (폴백용)</label>
-              <div class="inline-row">
-                <input type="text" id="cfgDriveWebhook" placeholder="https://script.google.com/macros/s/.../exec" />
-                <button id="btnSaveAndBootstrapDrive" class="success">✅ 저장 및 즉시 동기화 개통</button>
-              </div>
-            </div>
-            <div class="form-group" style="margin-bottom:0;">
-              <label for="cfgDriveSecret">동기화 식별 키 (SYNC_KEY — 기본값 자동 일치)</label>
-              <input type="password" id="cfgDriveSecret" placeholder="MY_PERSONA_SYNC_KEY" />
-            </div>
-          </div>
-        </details>
-      </div>
-
-      <!-- SECTION 4: ADVANCED SETTINGS, PATCH NOTES HANDOFF & DIAGNOSTICS -->
-      <div class="modal-section">
-        <h4>4. 고급 설정 · 패치노트 핸드오프 &amp; 시스템 진단 <span class="badge purple">상시 공개</span></h4>
+        <h4>토큰·비용 진단 및 AI 패치노트 핸드오프</h4>
 
         <div class="diag-stats-grid" id="usageStatsGrid">
           <div class="stat-box">
@@ -825,7 +835,7 @@
             <div class="stat-val" id="statCalls">0회</div>
           </div>
           <div class="stat-box">
-            <div class="stat-label">입력 토큰 (캐시 절감 포함)</div>
+            <div class="stat-label">입력 토큰 (캐시 포함)</div>
             <div class="stat-val" id="statInTokens">0</div>
           </div>
           <div class="stat-box">
@@ -837,15 +847,14 @@
             <div class="stat-val" id="statCostUsd">$0.0000</div>
           </div>
         </div>
-        <div class="btn-row" style="margin-bottom:14px;">
-          <button id="btnResetUsageStats">토큰/비용 통계 초기화</button>
-          <a id="linkAiStudioQuotaStats" class="btn-link" href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer">📊 AI Studio 실제 잔여 한도 확인</a>
-          <button id="btnCopyArchitectBriefing" class="cyan-btn">📋 제미나이 통합 핸드오프 브리핑 복사</button>
+        <div class="btn-row" style="margin-bottom:16px;">
+          <button id="btnResetUsageStats">통계 초기화</button>
+          <a id="linkAiStudioQuotaStats" class="btn-link" href="https://ai.dev/rate-limit" target="_blank" rel="noopener noreferrer">AI Studio 실제 잔여 한도</a>
+          <button id="btnCopyArchitectBriefing" class="cyan-btn">통합 핸드오프 브리핑 복사</button>
         </div>
 
-        <!-- PATCH NOTES & HANDOFF PANEL -->
         <div class="handoff-box">
-          <h5>📋 패치노트 &amp; AI 인계 프롬프트 기록 (<code>00_페르소나_PatchNotes_핸드오프로그</code>)</h5>
+          <h5>패치노트 및 AI 인계 프롬프트 기록 (<code>00_페르소나_PatchNotes_핸드오프로그</code>)</h5>
           <div class="grid-2-uneven" style="margin-bottom:8px;">
             <div class="form-group" style="margin-bottom:0;">
               <label for="pnVersion">유의적 버전 (vMAJOR.MINOR.PATCH)</label>
@@ -854,25 +863,25 @@
             <div class="form-group" style="margin-bottom:0;">
               <label for="pnPromptStatus">마지막 프롬프트 실행 상태</label>
               <select id="pnPromptStatus">
-                <option value="PENDING_EXECUTION">⏳ PENDING_EXECUTION (미실행 프롬프트 — 다음 AI가 실행 여부 질문)</option>
-                <option value="EXECUTED">✅ EXECUTED (실행 완료 프롬프트)</option>
+                <option value="PENDING_EXECUTION">PENDING_EXECUTION (미실행 프롬프트 · 다음 AI가 실행 여부 확인)</option>
+                <option value="EXECUTED">EXECUTED (실행 완료 프롬프트)</option>
               </select>
             </div>
           </div>
           <div class="form-group" style="margin-bottom:8px;">
             <label for="pnLastPrompt">마지막 인계 프롬프트 (LAST_PROMPT)</label>
-            <textarea id="pnLastPrompt" rows="2" class="mono-textarea" placeholder="다른 AI(제미나이 ↔ 안티그래비티)로 넘어갈 때 이어서 실행할 프롬프트를 입력하세요..."></textarea>
+            <textarea id="pnLastPrompt" rows="2" class="mono-textarea" placeholder="다음 AI 세션에서 이어서 실행할 프롬프트를 입력하세요..."></textarea>
           </div>
           <div class="form-group" style="margin-bottom:8px;">
             <label for="pnModifiedFiles">수정된 파일 목록</label>
-            <input type="text" id="pnModifiedFiles" placeholder="index.html, js/01_schema_prompts.js, ..." />
+            <input type="text" id="pnModifiedFiles" placeholder="index.html, css/style.css, ..." />
           </div>
           <div class="form-group" style="margin-bottom:8px;">
             <label for="pnChangelog">이번 패치 변경 내역 (CHANGELOG)</label>
             <textarea id="pnChangelog" rows="4" class="mono-textarea"></textarea>
           </div>
-          <div class="form-group" style="margin-bottom:8px;">
-            <label for="pnNextTodo">다음 작업자가 이어서 해야 할 일 (NEXT_TODO)</label>
+          <div class="form-group" style="margin-bottom:10px;">
+            <label for="pnNextTodo">다음 작업자 인계 사항 (NEXT_TODO)</label>
             <textarea id="pnNextTodo" rows="3" class="mono-textarea"></textarea>
           </div>
           <div class="btn-row">
@@ -880,25 +889,25 @@
           </div>
         </div>
 
-        <div class="form-group" style="margin-top:14px;">
-          <label for="promptOverrideTarget">시스템 프롬프트 원문 열람 및 커스텀 오버라이드 편집기</label>
-          <div class="inline-row" style="margin-bottom:6px;">
+        <div class="form-group" style="margin-top:16px;">
+          <label for="promptOverrideTarget">시스템 프롬프트 열람 및 커스텀 오버라이드</label>
+          <div class="inline-row" style="margin-bottom:8px;">
             <select id="promptOverrideTarget">
-              <option value="interrogator">1) 정밀 심문 프롬프트 (ZERO_PRIOR + 4대 질문 규칙)</option>
-              <option value="corpus">2) 멀티모달 데이터 해부 프롬프트</option>
-              <option value="simulator">3) 제2의 나 시뮬레이터 프롬프트</option>
+              <option value="interrogator">정밀 심문 프롬프트 (ZERO_PRIOR + 4대 질문 규칙)</option>
+              <option value="corpus">멀티모달 데이터 해부 프롬프트</option>
+              <option value="simulator">제2의 나 시뮬레이터 프롬프트</option>
             </select>
             <button id="btnSavePromptOverride" class="primary">커스텀 저장</button>
             <button id="btnResetPromptOverride">기본값 복원</button>
           </div>
-          <textarea id="promptOverrideEditor" rows="7" class="mono-textarea"></textarea>
+          <textarea id="promptOverrideEditor" rows="6" class="mono-textarea"></textarea>
           <div id="promptOverrideStatus" class="help-text">현재 기본 프롬프트가 적용 중입니다.</div>
         </div>
 
-        <div class="form-group">
-          <label>최근 동기화 · 모델 라우팅 · API 디버그 로그 뷰어</label>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>최근 동기화 · 모델 라우팅 · API 디버그 로그</label>
           <pre id="debugLogViewer" class="code-block log-viewer">(로그 없음)</pre>
-          <div class="btn-row" style="margin-top:6px;">
+          <div class="btn-row" style="margin-top:8px;">
             <button id="btnClearDebugLogs">디버그 로그 지우기</button>
             <button id="btnWipeAll" class="danger">로컬 데이터 초기화</button>
           </div>
@@ -918,14 +927,14 @@
   <div class="modal">
     <div class="modal-head">
       <span id="genericModalTitle">안내</span>
-      <button id="genericModalClose" class="ghost" aria-label="닫기">✕</button>
+      <button id="genericModalClose" class="ghost icon-btn" aria-label="닫기">✕</button>
     </div>
     <div id="genericModalBody" class="modal-body"></div>
     <div id="genericModalFoot" class="modal-foot"></div>
   </div>
 </div>
 
-<!-- MODAL 4: AUTO-SAVE & EXIT OVERLAY (NO CONFIRM/CANCEL BUTTONS) -->
+<!-- MODAL 4: AUTO-SAVE & EXIT OVERLAY -->
 <div id="exitSaveModalBg" class="modal-bg" role="alertdialog" aria-modal="true" aria-labelledby="exitSaveTitle">
   <div class="exit-modal-card">
     <div id="exitSaveSpinner" class="exit-spinner"></div>

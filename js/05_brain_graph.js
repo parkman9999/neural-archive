@@ -8,33 +8,33 @@
   const NeuralApp = (root.NeuralApp = root.NeuralApp || {});
 
   const MODULE_COLORS = {
-    M01: "#3dd598",
-    M02: "#4ea1ff",
-    M03: "#ff6b6b",
-    M04: "#f5b942",
-    M05: "#a78bfa",
+    M01: "#22c55e",
+    M02: "#3b82f6",
+    M03: "#f43f5e",
+    M04: "#eab308",
+    M05: "#14b8a6",
     M06: "#38bdf8",
-    M07: "#34d399",
-    M08: "#f472b6",
-    M09: "#fb923c",
-    M10: "#e879f9",
+    M07: "#10b981",
+    M08: "#fb7185",
+    M09: "#f59e0b",
+    M10: "#60a5fa",
     M11: "#ef4444",
     M12: "#facc15",
     M13: "#2dd4bf"
   };
 
   const KIND_META = {
-    module: { label: "모듈 허브", color: "#58a6ff", tag: "모듈허브" },
-    concept: { label: "개념 [[허브]]", color: "#a78bfa", tag: "개념허브" },
+    module: { label: "모듈 허브", color: "#3b82f6", tag: "모듈허브" },
+    concept: { label: "개념 [[허브]]", color: "#14b8a6", tag: "개념허브" },
     causal: { label: "인과·기원", color: "#38bdf8", tag: "인과기원" },
-    rule: { label: "If-Then 규칙", color: "#f5b942", tag: "IfThen" },
-    trauma: { label: "트라우마·신체", color: "#ff7b72", tag: "트라우마" },
-    mask: { label: "가면·변조규칙", color: "#c084fc", tag: "가면규칙" },
-    phantom: { label: "익명 인물", color: "#e879f9", tag: "익명인물" },
+    rule: { label: "If-Then 규칙", color: "#eab308", tag: "IfThen" },
+    trauma: { label: "트라우마·신체", color: "#fb7185", tag: "트라우마" },
+    mask: { label: "가면·변조규칙", color: "#60a5fa", tag: "가면규칙" },
+    phantom: { label: "익명 인물", color: "#93c5fd", tag: "익명인물" },
     contra: { label: "자기모순", color: "#f43f5e", tag: "자기모순" },
-    avoid: { label: "회피 신호", color: "#fbbf24", tag: "회피신호" },
-    fact: { label: "핵심 팩트", color: "#3fb950", tag: "팩트" },
-    ling: { label: "언어 지문", color: "#8b949e", tag: "언어지문" }
+    avoid: { label: "회피 신호", color: "#f59e0b", tag: "회피신호" },
+    fact: { label: "핵심 팩트", color: "#22c55e", tag: "팩트" },
+    ling: { label: "언어 지문", color: "#94a3b8", tag: "언어지문" }
   };
 
   const STOPWORDS = new Set([
@@ -977,14 +977,14 @@
     getColors() {
       const isLight = root.document && root.document.documentElement.getAttribute("data-theme") === "light";
       return {
-        bg: isLight ? "#f4f6f9" : "#0b0e14",
+        bg: isLight ? "#f4f6f9" : "#0c0e13",
         grid: isLight ? "rgba(15,23,42,0.04)" : "rgba(255,255,255,0.03)",
-        edge: isLight ? "rgba(100,116,139,0.22)" : "rgba(139,148,158,0.20)",
-        edgeConcept: isLight ? "rgba(139,92,246,0.28)" : "rgba(167,139,250,0.25)",
-        edgeHighlight: isLight ? "#2563eb" : "#58a6ff",
-        text: isLight ? "#181c24" : "#e6edf3",
-        mutedText: isLight ? "#5c667a" : "#8b949e",
-        pillBg: isLight ? "rgba(255,255,255,0.92)" : "rgba(17,22,29,0.92)"
+        edge: isLight ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.18)",
+        edgeConcept: isLight ? "rgba(15,118,110,0.26)" : "rgba(20,184,166,0.24)",
+        edgeHighlight: isLight ? "#2563eb" : "#3b82f6",
+        text: isLight ? "#141821" : "#edf0f7",
+        mutedText: isLight ? "#5c677d" : "#8c97ac",
+        pillBg: isLight ? "rgba(255,255,255,0.94)" : "rgba(18,22,31,0.94)"
       };
     },
 
@@ -1425,17 +1425,15 @@
 
       box.innerHTML = `
         <div class="graph-insp-head">
-          <span class="badge" style="border-color:${meta.color};color:${meta.color};">${escape(meta.label)}</span>
-          <span class="badge">${escape(n.moduleId)}</span>
-          <span class="badge">연결 ${neighbors.length}개</span>
+          <span style="color:${meta.color};font-weight:700;">${escape(meta.label)}</span> · ${escape(n.moduleId)} · 연결 ${neighbors.length}개
         </div>
-        <h4 style="margin:8px 0 6px;font-size:14.5px;line-height:1.4;">${escape(n.fullTitle)}</h4>
-        <div class="pre-wrap-text" style="font-size:13px;background:var(--bg);padding:10px 12px;border-radius:8px;border:1px solid var(--border);margin-bottom:10px;">${escape(n.body)}</div>
-        ${n.concepts && n.concepts.length ? `<div class="tag-row" style="margin-bottom:10px;">${n.concepts.map((c) => `<span class="q-tag">[[${escape(c)}]]</span>`).join("")}</div>` : ""}
-        <div class="btn-row" style="margin-bottom:12px;">
-          <button id="btnGraphFocusTalk" class="primary" style="width:100%;">💬 이 노드 주제로 AI 심층 대화하기</button>
+        <h4 style="margin:6px 0 10px;font-size:var(--text-body);font-weight:700;line-height:1.45;">${escape(n.fullTitle)}</h4>
+        <div class="pre-wrap-text" style="font-size:var(--text-sm);background:var(--bg);padding:11px 13px;border-radius:8px;border:1px solid var(--border);margin-bottom:10px;">${escape(n.body)}</div>
+        ${n.concepts && n.concepts.length ? `<div class="graph-concept-links">${n.concepts.map((c) => `[[${escape(c)}]]`).join(" · ")}</div>` : ""}
+        <div class="btn-row" style="margin-bottom:14px;">
+          <button id="btnGraphFocusTalk" class="primary" style="width:100%;">이 노드 주제로 AI 심층 대화하기</button>
         </div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">🔗 백링크 · 연결된 기억 (${neighbors.length})</div>
+        <div style="font-size:var(--text-sm);font-weight:700;color:var(--muted);margin-bottom:8px;">연결된 백링크 (${neighbors.length})</div>
         <div class="graph-backlinks">
           ${neighbors
             .slice(0, 30)

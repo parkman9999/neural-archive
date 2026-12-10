@@ -136,8 +136,13 @@
   // 2. TOPBAR, SIDEBAR, OVERALL PROGRESS, SUFFICIENCY METER & SYNC BADGE
   // =========================================================================
   let pendingRemoteVersion = null;
+  let pendingRemoteNotes = "";
+  let pagesDeploymentReady = false;
   let dismissedUpdateVersion = null;
   let lastUpdateCheckAt = 0;
+  let updateCheckInFlight = false;
+  let rapidPropagationTimer = null;
+  let rapidPropagationRetries = 0;
 
   function compareSemver(a, b) {
     const pa = String(a || "0.0.0").replace(/^v/i, "").split(".").map((n) => parseInt(n, 10) || 0);
@@ -146,6 +151,232 @@
       if ((pa[i] || 0) !== (pb[i] || 0)) return (pa[i] || 0) - (pb[i] || 0);
     }
     return 0;
+  }
+
+  function getAppBaseDirUrl() {
+    if (!root.location || !root.location.origin) return "./";
+    let p = root.location.pathname || "/";
+    p = p.replace(/\/index\.html$/i, "/");
+    if (!p.endsWith("/")) p += "/";
+    return root.location.origin + p;
+  }
+
+  function shouldSaveCloudBeforeUpdate() {
+    if (!NeuralApp.State.hasUnsavedCloudChanges) return false;
+    const cfg = NeuralApp.Storage.loadSettings();
+    return Boolean(
+      NeuralApp.Sync.hasDriveConfig(cfg) ||
+      (NeuralApp.Sync.canUseOAuth(cfg) && cfg.oauthHintEmail)
+    );
+  }
+
+  function getApplyUpdateBtnLabel() {
+    return shouldSaveCloudBeforeUpdate()
+      ? "🚀 클라우드 저장 후 업데이트"
+      : "🚀 지금 즉시 업데이트";
+  }
+
+  function refreshUpdateUI(forceShowBanner) {
+    const localVer = String(NeuralApp.APP_VERSION || "6.3.0").replace(/^v/i, "").trim();
+    const verBtn = $("appVersionBtn");
+    const banner = $("updateBanner");
+    const bannerTxt = $("updateBannerText");
+    const applyBtn = $("btnApplyAppUpdate");
+
+    if (applyBtn && !applyBtn.disabled) {
+      applyBtn.textContent = getApplyUpdateBtnLabel();
+    }
+
+    if (pendingRemoteVersion && compareSemver(pendingRemoteVersion, localVer) > 0) {
+      if (verBtn) {
+        verBtn.textContent = `🚀 v${pendingRemoteVersion}`;
+        verBtn.className = "version-btn has-update";
+        verBtn.title = `새 버전 v${pendingRemoteVersion} 적용 가능 (클릭하여 즉시 업데이트)`;
+      }
+      if (bannerTxt) {
+        const notes = pendingRemoteNotes ? ` · ${pendingRemoteNotes}` : "";
+        const propTag = pagesDeploymentReady ? "" : " (서버 반영 완료 즉시 전환)";
+        bannerTxt.textContent = `새 버전 v${pendingRemoteVersion} 배포됨${notes} · 현재 v${localVer}${propTag}`;
+      }
+      if (banner && (forceShowBanner || dismissedUpdateVersion !== pendingRemoteVersion)) {
+        banner.classList.add("show");
+      }
+    } else {
+      if (verBtn) {
+        verBtn.textContent = `v${localVer}`;
+        verBtn.className = "version-btn";
+        verBtn.title = "클릭하여 웹 앱 최신 버전 확인";
+      }
+      if (banner) banner.classList.remove("show");
+    }
+  }
+
+  async function fetchVersionJsonSafe(url) {
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const tid = ctrl ? setTimeout(() => ctrl.abort(), 6500) : null;
+    try {
+      const res = await fetch(url, {
+        method: "GET",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (!json || typeof json.version !== "string") return null;
+      return json;
+    } catch {
+      return null;
+    } finally {
+      if (tid) clearTimeout(tid);
+    }
+  }
+
+  async function checkAppVersionUpdate(manual) {
+    if (!NeuralApp.Sync.isOAuthSupportedOrigin()) {
+      if (manual) showToast("자동 버전 확인은 GitHub Pages 웹 앱 접속 시 지원됩니다.");
+      return;
+    }
+    const now = Date.now();
+    if (!manual && (updateCheckInFlight || now - lastUpdateCheckAt < 5000)) return;
+    lastUpdateCheckAt = now;
+    updateCheckInFlight = true;
+
+    const verBtn = $("appVersionBtn");
+    if (manual && verBtn && !pendingRemoteVersion) {
+      verBtn.textContent = "확인 중…";
+    }
+
+    try {
+      const baseDir = getAppBaseDirUrl();
+      const pagesUrl = `${baseDir}version.json?_=${now}`;
+      const rawUrl = `https://raw.githubusercontent.com/parkman9999/neural-archive/main/version.json?_=${now}`;
+
+      const [pagesData, rawData] = await Promise.all([
+        fetchVersionJsonSafe(pagesUrl),
+        fetchVersionJsonSafe(rawUrl)
+      ]);
+
+      const localVer = String(NeuralApp.APP_VERSION || "6.3.0").replace(/^v/i, "").trim();
+      const pagesVer = pagesData ? String(pagesData.version || "").replace(/^v/i, "").trim() : "";
+      const rawVer = rawData ? String(rawData.version || "").replace(/^v/i, "").trim() : "";
+
+      if (!pagesData && !rawData) {
+        refreshUpdateUI(false);
+        if (manual) showToast("버전 정보를 불러오지 못했습니다. 잠시 후 다시 시도하세요.");
+        return;
+      }
+
+      let bestData = pagesData || rawData;
+      let bestVer = pagesVer || rawVer;
+      if (rawData && rawVer && (!bestVer || compareSemver(rawVer, bestVer) > 0)) {
+        bestData = rawData;
+        bestVer = rawVer;
+      }
+
+      if (bestVer && compareSemver(bestVer, localVer) > 0) {
+        pendingRemoteVersion = bestVer;
+        pendingRemoteNotes = String(bestData.notes || "").trim();
+        pagesDeploymentReady = Boolean(pagesVer && compareSemver(pagesVer, bestVer) >= 0);
+        if (manual) dismissedUpdateVersion = null;
+        refreshUpdateUI(Boolean(manual));
+
+        if (!pagesDeploymentReady && rapidPropagationRetries < 10) {
+          if (rapidPropagationTimer) clearTimeout(rapidPropagationTimer);
+          rapidPropagationRetries++;
+          rapidPropagationTimer = setTimeout(() => {
+            lastUpdateCheckAt = 0;
+            checkAppVersionUpdate(false);
+          }, 6000);
+        } else if (pagesDeploymentReady) {
+          rapidPropagationRetries = 0;
+        }
+
+        if (manual) {
+          showToast(`새 버전 v${bestVer}이 감지되었습니다. 상단 배너에서 바로 업데이트하세요.`);
+        }
+      } else {
+        pendingRemoteVersion = null;
+        pendingRemoteNotes = "";
+        pagesDeploymentReady = true;
+        refreshUpdateUI(false);
+        if (manual) showToast(`현재 최신 버전 (v${localVer})을 사용 중입니다.`);
+      }
+    } catch (err) {
+      refreshUpdateUI(false);
+      if (manual) showToast(`버전 확인 오류: ${err.message}`);
+    } finally {
+      updateCheckInFlight = false;
+    }
+  }
+
+  async function waitForPagesHtmlReady(baseDir, targetVer, btn) {
+    const maxTries = 8;
+    for (let attempt = 1; attempt <= maxTries; attempt++) {
+      try {
+        const res = await fetch(`${baseDir}index.html?_=${Date.now()}`, { cache: "reload" });
+        if (res.ok) {
+          const html = await res.text();
+          if (html.includes(`v=${targetVer}`) || html.includes(`v${targetVer}`)) {
+            return true;
+          }
+        }
+      } catch {}
+      if (btn) {
+        btn.textContent = `⏳ 서버 배포 반영 대기 중 (${attempt}/${maxTries})...`;
+      }
+      await new Promise((r) => setTimeout(r, 2500));
+    }
+    return false;
+  }
+
+  async function applyAppUpdateNow() {
+    const targetVer = pendingRemoteVersion || String(Date.now());
+    const btn = $("btnApplyAppUpdate");
+    const needCloudSave = shouldSaveCloudBeforeUpdate();
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = needCloudSave
+        ? "⏳ 클라우드 저장 후 업데이트 준비 중..."
+        : "⏳ 새 버전 불러오는 중...";
+    }
+    try {
+      if (needCloudSave) {
+        const pushRes = await NeuralApp.Sync.pushToDrive(null, { silent: true, fullSync: true, interactive: true });
+        if (!pushRes.ok) {
+          const proceed = confirm(
+            `클라우드 자동 저장 중 오류가 발생했습니다 (${pushRes.error || "오류"}).\n로컬 브라우저 데이터는 그대로 유지됩니다. 새 버전으로 바로 전환할까요?`
+          );
+          if (!proceed) {
+            if (btn) {
+              btn.disabled = false;
+              btn.textContent = getApplyUpdateBtnLabel();
+            }
+            return;
+          }
+        }
+      }
+
+      const baseDir = getAppBaseDirUrl();
+      if (pendingRemoteVersion && /^\d+\.\d+\.\d+/.test(pendingRemoteVersion)) {
+        await waitForPagesHtmlReady(baseDir, pendingRemoteVersion, btn);
+      }
+
+      if (root.caches && typeof root.caches.keys === "function") {
+        try {
+          const keys = await root.caches.keys();
+          await Promise.all(keys.map((k) => root.caches.delete(k)));
+        } catch {}
+      }
+
+      root.__naCleanExit = true;
+      root.location.replace(`${baseDir}?v=${encodeURIComponent(targetVer)}&_=${Date.now()}`);
+    } catch (err) {
+      showToast(`업데이트 적용 중 오류: ${err.message}`);
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = getApplyUpdateBtnLabel();
+      }
+    }
   }
 
   function updateGoogleAuthUI() {
@@ -166,11 +397,11 @@
       if (dataBtn) dataBtn.style.display = "none";
       if (outBtn) outBtn.style.display = "none";
       if (setBtn) {
-        setBtn.textContent = "🌐 웹 앱 주소에서 사용 가능";
+        setBtn.textContent = "웹 앱 주소에서 사용 가능";
         setBtn.className = "ghost";
       }
       if (strip) {
-        strip.textContent = "로컬 파일(file://) 실행 중 — GitHub Pages 웹 앱에서 접속하면 Google OAuth 1클릭 직접 연동 및 자동 업데이트가 활성화됩니다.";
+        strip.textContent = "로컬 파일(file://) 실행 중 · GitHub Pages 웹 앱에서 접속하면 Google OAuth 1클릭 직접 연동 및 실시간 업데이트가 활성화됩니다.";
       }
       if (fallbackEl && !fallbackEl.dataset.userToggled) {
         fallbackEl.open = true;
@@ -184,40 +415,40 @@
     if (signedIn) {
       const shortName = user && user.email ? user.email.split("@")[0] : "Google 연결됨";
       if (topBtn) {
-        topBtn.textContent = `🟢 ${shortName}`;
+        topBtn.textContent = shortName;
         topBtn.className = "connected";
-        topBtn.title = `Google Drive API v3 직접 연동 중 (${(user && user.email) || "인증됨"}) — 클릭하여 동기화 확인`;
+        topBtn.title = `Google Drive API v3 직접 연동 중 (${(user && user.email) || "인증됨"}) · 클릭하여 동기화 확인`;
       }
       if (setBtn) {
-        setBtn.textContent = `🔄 계정 재연결 (${(user && user.email) || "연결됨"})`;
+        setBtn.textContent = `계정 재연결 (${(user && user.email) || "연결됨"})`;
         setBtn.className = "success";
       }
       if (outBtn) outBtn.style.display = "inline-flex";
       if (dataBtn) {
-        dataBtn.textContent = `🟢 Google 연결됨 (${shortName})`;
+        dataBtn.textContent = `Google 연결됨 (${shortName})`;
         dataBtn.className = "success";
       }
       if (strip) {
-        strip.textContent = `✅ Google Drive API v3 직접 연동 중 (${(user && user.email) || "인증 완료"}) · Apps Script 재배포 영구 불필요`;
+        strip.textContent = `Google Drive API v3 직접 연동 중 (${(user && user.email) || "인증 완료"}) · Apps Script 재배포 불필요`;
       }
     } else {
       const hintTxt = cfg.oauthHintEmail ? ` (이전 계정: ${cfg.oauthHintEmail})` : "";
       if (topBtn) {
-        topBtn.textContent = "🔑 Google 로그인";
+        topBtn.textContent = "Google 로그인";
         topBtn.className = "needs-login";
         topBtn.title = `Google 계정으로 드라이브 직접 연결${hintTxt}`;
       }
       if (setBtn) {
-        setBtn.textContent = "🔑 Google 계정 연결 & 동기화";
+        setBtn.textContent = "Google 계정 연결 및 동기화";
         setBtn.className = "primary";
       }
       if (outBtn) outBtn.style.display = "none";
       if (dataBtn) {
-        dataBtn.textContent = "🔑 Google 계정 연결";
+        dataBtn.textContent = "Google 계정 연결";
         dataBtn.className = "primary";
       }
       if (strip) {
-        strip.textContent = `⚡ [🔑 Google 계정 연결 & 동기화]를 1번 클릭하면 드라이브 데이터와 API 키가 즉시 복원됩니다${hintTxt}.`;
+        strip.textContent = `[Google 계정 연결 및 동기화]를 클릭하면 드라이브 데이터와 API 키가 즉시 복원됩니다${hintTxt}.`;
       }
     }
   }
@@ -227,14 +458,14 @@
       showToast("Google OAuth 직접 연동은 GitHub Pages 웹 주소(https://parkman9999.github.io/neural-archive/)에서 동작합니다.");
       return false;
     }
-    showToast("🔑 Google 계정 인증 창을 엽니다...");
+    showToast("Google 계정 인증 창을 엽니다...");
     const auth = await NeuralApp.Sync.signInGoogle({ interactive: true });
     updateGoogleAuthUI();
     if (!auth.ok) {
-      showToast(`❌ Google 로그인 실패: ${auth.error || "팝업 허용 및 권한 승인을 확인하세요."}`);
+      showToast(`Google 로그인 실패: ${auth.error || "팝업 허용 및 권한 승인을 확인하세요."}`);
       return false;
     }
-    showToast(`✅ Google 연결 완료 (${(auth.user && auth.user.email) || "계정 확인됨"}) — 드라이브 최신 데이터 동기화 중...`);
+    showToast(`Google 연결 완료 (${(auth.user && auth.user.email) || "계정 확인됨"}) · 드라이브 동기화 중...`);
     const syncRes = await NeuralApp.Sync.bootstrapDriveSync({ interactive: true });
     renderAll();
     updateGoogleAuthUI();
@@ -244,91 +475,25 @@
       refreshSyncInfoStrips();
     }
     if (syncRes.ok && syncRes.updated) {
-      showToast(`☁️ 드라이브 무손실 동기화 완료! (${syncRes.stats.restoredNodes}개 노드 · 설정·API 키 복원됨)`);
+      showToast(`드라이브 무손실 동기화 완료 (${syncRes.stats.restoredNodes}개 노드 · 설정 복원됨)`);
     } else if (syncRes.ok && syncRes.bootstrappedPush) {
-      showToast("☁️ 드라이브 최초 스냅샷 자동 업로드 개통 완료!");
+      showToast("드라이브 최초 스냅샷 자동 업로드 완료");
     } else if (syncRes.ok) {
-      showToast("☁️ Google Drive 연결 및 최신 상태 확인 완료!");
+      showToast("Google Drive 연결 및 최신 상태 확인 완료");
     } else if (syncRes.error) {
-      showToast(`⚠️ 연결은 완료되었으나 동기화 오류: ${syncRes.error}`);
+      showToast(`연결은 완료되었으나 동기화 오류 발생: ${syncRes.error}`);
     }
     return true;
-  }
-
-  async function checkAppVersionUpdate(manual) {
-    if (!NeuralApp.Sync.isOAuthSupportedOrigin()) {
-      if (manual) showToast("자동 버전 확인은 GitHub Pages 웹 앱 접속 시 지원됩니다.");
-      return;
-    }
-    const now = Date.now();
-    if (!manual && now - lastUpdateCheckAt < 120000) return;
-    lastUpdateCheckAt = now;
-    try {
-      const res = await fetch(`./version.json?t=${now}`, { cache: "no-store" });
-      if (!res.ok) {
-        if (manual) showToast(`버전 정보 조회 실패 (HTTP ${res.status})`);
-        return;
-      }
-      const data = await res.json();
-      const remoteVer = String((data && data.version) || "").replace(/^v/i, "").trim();
-      const localVer = String(NeuralApp.APP_VERSION || "6.3.0").replace(/^v/i, "").trim();
-      if (remoteVer && compareSemver(remoteVer, localVer) > 0) {
-        pendingRemoteVersion = remoteVer;
-        if (manual || dismissedUpdateVersion !== remoteVer) {
-          const notes = data.notes ? ` — ${data.notes}` : "";
-          $("updateBannerText").textContent = `🚀 새 버전 v${remoteVer}이 배포되었습니다!${notes} (현재 v${localVer})`;
-          $("updateBanner").classList.add("show");
-        }
-        if (manual) showToast(`🚀 새 버전 v${remoteVer} 감지됨! 상단 배너에서 즉시 적용하세요.`);
-      } else {
-        pendingRemoteVersion = null;
-        if ($("updateBanner")) $("updateBanner").classList.remove("show");
-        if (manual) showToast(`✅ 현재 최신 버전 (v${localVer})을 사용 중입니다.`);
-      }
-    } catch (err) {
-      if (manual) showToast(`버전 확인 실패: ${err.message}`);
-    }
-  }
-
-  async function applyAppUpdateNow() {
-    const targetVer = pendingRemoteVersion || String(Date.now());
-    const btn = $("btnApplyAppUpdate");
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = "⏳ 저장 후 업데이트 적용 중...";
-    }
-    try {
-      if (NeuralApp.State.hasUnsavedCloudChanges && NeuralApp.Sync.hasDriveConfig()) {
-        const pushRes = await NeuralApp.Sync.pushToDrive(null, { silent: true, fullSync: true, interactive: true });
-        if (!pushRes.ok) {
-          const proceed = confirm(`클라우드 자동 저장 중 오류가 발생했습니다(${pushRes.error || "오류"}).\n로컬 IndexedDB 데이터는 유지됩니다. 그대로 새 버전으로 새로고침할까요?`);
-          if (!proceed) {
-            if (btn) {
-              btn.disabled = false;
-              btn.textContent = "🚀 저장 후 지금 업데이트";
-            }
-            return;
-          }
-        }
-      }
-      root.__naCleanExit = true;
-      const cleanPath = (root.location && root.location.pathname) || "./";
-      root.location.replace(`${cleanPath}?v=${encodeURIComponent(targetVer)}`);
-    } catch (err) {
-      showToast(`업데이트 적용 중 오류: ${err.message}`);
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = "🚀 저장 후 지금 업데이트";
-      }
-    }
   }
 
   function updateSyncBadgeUI(status, text) {
     const badge = $("syncBadge");
     const txt = $("syncBadgeText");
-    if (!badge || !txt) return;
-    badge.className = `sync-badge ${status || "offline"}`;
-    txt.textContent = text || "오프라인";
+    if (badge && txt) {
+      badge.className = `sync-badge ${status || "offline"}`;
+      txt.textContent = text || "오프라인";
+    }
+    refreshUpdateUI(false);
     refreshSyncInfoStrips();
   }
 
@@ -338,7 +503,7 @@
     const cfg = NeuralApp.Storage.loadSettings();
     const mode = NeuralApp.Sync.getActiveSyncMode(cfg);
     let msg = NeuralApp.Sync.canUseOAuth(cfg)
-      ? "Google 미로그인 상태 — 상단 [🔑 Google 로그인]을 클릭해 드라이브에 연결하세요."
+      ? "Google 미로그인 상태 · 상단 [Google 로그인]을 클릭해 드라이브에 연결하세요."
       : "구글 드라이브 미연결 (설정에서 Google 로그인 또는 Apps Script URL 입력)";
     if (mode !== "none") {
       const modeTag = mode === "oauth" ? "[Direct Drive OAuth v3]" : "[Apps Script 폴백]";
@@ -349,7 +514,7 @@
         msg = `${modeTag} 구글 드라이브 연결됨 (아직 동기화 이력 없음)`;
       }
       if (mode === "apps_script" && NeuralApp.State.legacyAppsScriptDetected) {
-        msg += " ⚠️ [구버전 Apps Script 감지: 아래 폴백 코드 복사 후 1회 새 버전 배포 권장]";
+        msg += " · 구버전 Apps Script 감지됨 (아래 폴백 코드 1회 재배포 권장)";
       }
     }
     if ($("dataSyncMeta")) $("dataSyncMeta").textContent = msg;
@@ -363,17 +528,17 @@
     const model = NeuralApp.LLM.getEffectiveModel(cfg, "primary");
     const hasNeon = Boolean(NeuralApp.LLM.findNeonModelInAccount(cfg));
     if (cfg.apiKey.trim() && model) {
-      el.textContent = cfg.autoEscalateNeon && hasNeon ? "Hydrogen+Neon" : "API 자동화 ON";
-      el.className = "badge green";
+      el.textContent = cfg.autoEscalateNeon && hasNeon ? "Hydrogen + Neon" : "API 활성";
+      el.className = "engine-status green";
       mTag.textContent = model;
       mTag.title = model;
     } else if (cfg.apiKey.trim()) {
       el.textContent = "모델 선택 필요";
-      el.className = "badge red";
+      el.className = "engine-status red";
       mTag.textContent = "";
     } else {
       el.textContent = "브릿지 모드";
-      el.className = "badge yellow";
+      el.className = "engine-status yellow";
       mTag.textContent = "";
     }
   }
@@ -388,7 +553,7 @@
     for (const tier of NeuralApp.TIERS) {
       const lbl = document.createElement("div");
       lbl.className = "tier-label";
-      lbl.textContent = tier.label;
+      lbl.textContent = String(tier.label || "").replace(/^TIER\s*\d+\s*[—·-]\s*/i, "");
       frag.appendChild(lbl);
 
       for (const mod of NeuralApp.MODULES.filter((m) => m.tier === tier.key)) {
@@ -405,11 +570,11 @@
           <div class="module-head">
             <span class="module-code">${mod.id}</span>
             <span class="module-name">${escapeHtml(mod.title)}</span>
-            <span class="module-pct">${suff.ready ? `✓ ${suff.growthLabel}` : pct + "%"}</span>
+            <span class="module-pct">${suff.ready ? suff.growthLabel : pct + "%"}</span>
           </div>
           <div class="mini-bar"><div class="mini-fill" style="width:${pct}%;${suff.ready ? "background:var(--green);" : ""}"></div></div>
           <div class="module-meta">
-            <span>노드 ${suff.totalNodes}개 · L3 ${suff.l3Count}개</span>
+            <span>노드 ${suff.totalNodes} · L3 ${suff.l3Count}</span>
             <button type="button" class="module-blind-btn ${suff.blindLeft > 0 ? "has-blinds" : ""}" data-open-blinds="${mod.id}" title="이 모듈의 사각지대 목록 열기 및 집중 답변">사각 ${suff.blindLeft}</button>
           </div>
         `;
@@ -451,7 +616,7 @@
     $("activeModCode").textContent = mod.id;
     $("activeModTitle").textContent = mod.title;
     $("activeModDesc").textContent = mod.desc;
-    if ($("bridgeModLabel")) $("bridgeModLabel").textContent = `${mod.id} (${mod.title})`;
+    if ($("bridgeModLabel")) $("bridgeModLabel").textContent = `${mod.id} · ${mod.title}`;
   }
 
   function renderContextMeter() {
@@ -465,18 +630,20 @@
 
     const pct = suff.ready ? 100 : st.progress;
     fill.style.width = `${pct}%`;
-    $("meterTurns").textContent = `~${estTok.toLocaleString()}tok · 노드 ${suff.totalNodes}개`;
+    $("meterTurns").textContent = `~${estTok.toLocaleString()}tok · 노드 ${suff.totalNodes}`;
 
     if (suff.ready) {
       fill.style.background = "var(--green)";
-      status.className = "badge green";
+      status.className = "meter-status-text";
+      status.style.color = "var(--green)";
       status.textContent = suff.growthLabel;
-      $("sufficiencyBannerText").textContent = `✅ [${mod.id}] 기초선 달성 (${suff.growthLabel} · 노드 ${suff.totalNodes}개 · L3 ${suff.l3Count}개) — 다음 모듈로 이동하거나 노드를 계속 무한 확장하세요.`;
+      $("sufficiencyBannerText").textContent = `[${mod.id}] 기초선 달성 완료 (${suff.growthLabel} · 노드 ${suff.totalNodes}개 · L3 ${suff.l3Count}개) · 다음 모듈로 이동하거나 현재 모듈을 계속 심화할 수 있습니다.`;
       banner.classList.add("show");
     } else {
       banner.classList.remove("show");
       fill.style.background = pct >= 60 ? "var(--teal)" : "var(--accent)";
-      status.className = pct >= 60 ? "badge cyan" : "badge";
+      status.className = "meter-status-text";
+      status.style.color = "";
       status.textContent = `기초 ${pct}% (${suff.totalNodes}/12)`;
     }
   }
@@ -511,19 +678,19 @@
       if (m.role === "ai") {
         const metaParts = [];
         if (m.qType) metaParts.push(escapeHtml(m.qType));
-        if (m.depthLvl) metaParts.push(`DEPTH ${escapeHtml(m.depthLvl)}`);
+        if (m.depthLvl) metaParts.push(`심도 ${escapeHtml(m.depthLvl)}`);
         if (m.neonEscalated) metaParts.push("Auto-Neon 승격");
         row.innerHTML = `
           <div class="msg-meta">
-            <span>NEURAL INTERROGATOR ${escapeHtml(verLabel)}</span>
+            <span>Neural Interrogator ${escapeHtml(verLabel)}</span>
             <span>
               ${escapeHtml(m.ts || "")}
-              <button class="msg-speak-btn" data-speak-idx="${idx}" title="이 질문을 Gemini 음성으로 듣기">🔊 듣기</button>
+              <button class="msg-speak-btn" data-speak-idx="${idx}" title="이 질문을 Gemini 음성으로 듣기">듣기</button>
             </span>
           </div>
           <div class="msg-bubble">
             ${metaParts.length ? `<div class="ai-meta-line">${metaParts.join(" · ")}</div>` : ""}
-            ${m.deflectNote ? `<div class="deflect-box">⚡ 방어·회피 감지: ${escapeHtml(m.deflectNote)}</div>` : ""}
+            ${m.deflectNote ? `<div class="deflect-box">방어·회피 감지: ${escapeHtml(m.deflectNote)}</div>` : ""}
             ${m.observation ? `<div class="obs-box">${escapeHtml(m.observation)}</div>` : ""}
             <div class="msg-body-text">${escapeHtml(m.text)}</div>
           </div>
@@ -540,7 +707,7 @@
             <span>나</span>
             <span>
               ${escapeHtml(m.ts || "")}
-              ${isEditable && !isEditing ? `<button class="msg-edit-btn" data-edit-idx="${idx}" title="방금 보낸 답변 수정 (아카이브 롤백 후 재분석)">✏️ 수정</button>` : ""}
+              ${isEditable && !isEditing ? `<button class="msg-edit-btn" data-edit-idx="${idx}" title="방금 보낸 답변 수정 (아카이브 롤백 후 재분석)">수정</button>` : ""}
             </span>
           </div>
           <div class="msg-bubble">
@@ -553,7 +720,7 @@
                       <button class="xs-btn primary" data-edit-act="save">저장 및 재전송</button>
                     </div>
                   </div>`
-                : `<div>${escapeHtml(m.text)}</div>`
+                : `<div class="msg-body-text">${escapeHtml(m.text)}</div>`
             }
             ${m.imgDataUrl ? `<img class="msg-img" src="${m.imgDataUrl}" alt="첨부 이미지" />` : ""}
           </div>
@@ -574,14 +741,14 @@
   }
 
   // =========================================================================
-  // 3. ARCHIVE VAULT RENDERER (EDIT & DELETE)
+  // 3. ARCHIVE VAULT RENDERER (EDITORIAL LEDGER · EDIT & DELETE)
   // =========================================================================
   function renderVault() {
     const mod = NeuralApp.MODULES.find((m) => m.id === NeuralApp.State.activeModuleId);
     const st = NeuralApp.State.stateMap[mod.id];
     const suff = NeuralApp.Schema.evaluateModuleSufficiency(st);
-    $("vaultHeaderTitle").textContent = `${mod.id}. ${mod.title} — 아카이브 볼트`;
-    $("vaultStats").textContent = `${suff.growthLabel} · 총 ${suff.totalNodes}개 노드 (기초선 ${suff.ready ? "100% ✓" : st.progress + "%"}) · 사각지대 ${suff.blindLeft}개`;
+    $("vaultHeaderTitle").textContent = `${mod.id} · ${mod.title}`;
+    $("vaultStats").textContent = `${suff.growthLabel} · 총 ${suff.totalNodes}개 노드 (기초선 ${suff.ready ? "100%" : st.progress + "%"}) · 사각지대 ${suff.blindLeft}개`;
 
     const grid = $("vaultGrid");
     grid.innerHTML = "";
@@ -598,51 +765,51 @@
 
     const sections = [
       {
-        title: `1. Raw Facts (${st.raw_facts.length})`,
+        title: `고유 팩트 원형 (${st.raw_facts.length})`,
         items: st.raw_facts.map((x, i) => makeItemRow("raw_facts", i, escapeHtml(x)))
       },
       {
-        title: `2. 상태별 If-Then 행동 알고리즘 (${st.if_then_rules.length})`,
+        title: `상태별 If-Then 행동 알고리즘 (${st.if_then_rules.length})`,
         items: st.if_then_rules.map((r, i) =>
           makeItemRow(
             "if_then_rules",
             i,
-            `<strong>IF</strong> ${escapeHtml(r.condition)} <span class="badge">${escapeHtml(r.state || "일반")}</span><div class="sub">→ <strong>THEN</strong> ${escapeHtml(r.action)}</div>`
+            `<span class="meta-kicker">IF · ${escapeHtml(r.state || "일반")}</span>${escapeHtml(r.condition)}<div class="sub">→ <strong>THEN</strong> ${escapeHtml(r.action)}</div>`
           )
         )
       },
       {
-        title: `3. 트라우마·공포·범죄·신체 후유증 (${st.trauma_somatic.length})`,
+        title: `트라우마·공포·신체 후유증 (${st.trauma_somatic.length})`,
         items: st.trauma_somatic.map((t, i) =>
           makeItemRow(
             "trauma_somatic",
             i,
-            `<strong>${escapeHtml(t.event)}</strong><div class="sub">반응: ${escapeHtml(t.somatic_or_emotion)}<br/>영구 영향: ${escapeHtml(t.lasting_effect)}</div>`
+            `<strong>${escapeHtml(t.event)}</strong><div class="sub">반응: ${escapeHtml(t.somatic_or_emotion)}<br/>지속 영향: ${escapeHtml(t.lasting_effect)}</div>`
           )
         )
       },
       {
-        title: `4. 익명 인물 / Phantom Entities (${st.phantom_entities.length})`,
+        title: `익명 인연 및 흔적 (${st.phantom_entities.length})`,
         items: st.phantom_entities.map((p, i) =>
           makeItemRow(
             "phantom_entities",
             i,
-            `<strong>${escapeHtml(p.handle)}</strong> (${escapeHtml(p.era)})<div class="sub">파편: ${escapeHtml(p.clues)}<br/>흔적: ${escapeHtml(p.imprint)}</div>`
+            `<strong>${escapeHtml(p.handle)}</strong> · ${escapeHtml(p.era)}<div class="sub">단서: ${escapeHtml(p.clues)}<br/>흔적: ${escapeHtml(p.imprint)}</div>`
           )
         )
       },
       {
-        title: `5. 가면·지식경계·권력·컨디션·실행 규칙 (${st.epistemic_masks.length})`,
+        title: `가면·지식경계·권력·실행 규칙 (${st.epistemic_masks.length})`,
         items: st.epistemic_masks.map((e, i) =>
           makeItemRow(
             "epistemic_masks",
             i,
-            `<span class="badge cyan">${escapeHtml(e.category)}</span> <strong>${escapeHtml(e.target)}</strong><div class="sub">${escapeHtml(e.rule)}</div>`
+            `<span class="meta-kicker">${escapeHtml(e.category)}</span><strong>${escapeHtml(e.target)}</strong><div class="sub">${escapeHtml(e.rule)}</div>`
           )
         )
       },
       {
-        title: `6. 인과관계 & 기원 (${st.causal_chains.length})`,
+        title: `인과관계 및 형성 기원 (${st.causal_chains.length})`,
         items: st.causal_chains.map((c, i) =>
           makeItemRow(
             "causal_chains",
@@ -652,29 +819,29 @@
         )
       },
       {
-        title: `7. 교차 모순 (${st.contradictions.length}) & 회피 신호 (${st.avoidance_signals.length})`,
+        title: `교차 모순 (${st.contradictions.length}) 및 회피 신호 (${st.avoidance_signals.length})`,
         items: [
-          ...st.contradictions.map((x, i) => makeItemRow("contradictions", i, `[모순] ${escapeHtml(x)}`, "border-red")),
-          ...st.avoidance_signals.map((a, i) => makeItemRow("avoidance_signals", i, `[회피] ${escapeHtml(a)}`, "border-yellow"))
+          ...st.contradictions.map((x, i) => makeItemRow("contradictions", i, `<span class="meta-kicker" style="color:var(--red);">모순</span>${escapeHtml(x)}`, "border-red")),
+          ...st.avoidance_signals.map((a, i) => makeItemRow("avoidance_signals", i, `<span class="meta-kicker" style="color:var(--yellow);">회피</span>${escapeHtml(a)}`, "border-yellow"))
         ]
       },
       {
-        title: `8. 언어·음성 지문 (${st.linguistic_markers.length}) & 시각 자료 (${st.visual_assets.length})`,
+        title: `언어·음성 지문 (${st.linguistic_markers.length}) 및 시각 자산 (${st.visual_assets.length})`,
         items: [
-          ...st.linguistic_markers.map((x, i) => makeItemRow("linguistic_markers", i, `[화법/음성] ${escapeHtml(x)}`)),
+          ...st.linguistic_markers.map((x, i) => makeItemRow("linguistic_markers", i, escapeHtml(x))),
           ...st.visual_assets.map((v, i) =>
             makeItemRow(
               "visual_assets",
               i,
-              `[이미지] ${escapeHtml(v.filename)} ${v.bodyPart ? `<span class="badge green">${escapeHtml(v.bodyPart)}</span>` : ""}<div class="sub">${escapeHtml(v.date)} · ${escapeHtml(v.caption)}</div>`
+              `<span class="meta-kicker">${escapeHtml(v.bodyPart || "이미지")}</span>${escapeHtml(v.filename)}<div class="sub">${escapeHtml(v.date)} · ${escapeHtml(v.caption)}</div>`
             )
           )
         ]
       },
       {
-        title: `9. 미탐색 사각지대 (${st.blind_spots.length}) & 맥락 압축 요약 (${st.session_summaries.length})`,
+        title: `미탐색 사각지대 (${st.blind_spots.length}) 및 맥락 요약 (${st.session_summaries.length})`,
         items: [
-          ...st.blind_spots.map((b, i) => makeItemRow("blind_spots", i, `[미탐색] ${escapeHtml(b)}`)),
+          ...st.blind_spots.map((b, i) => makeItemRow("blind_spots", i, `<span class="meta-kicker">사각지대</span>${escapeHtml(b)}`)),
           ...st.session_summaries.map((s, i) => makeItemRow("session_summaries", i, escapeHtml(s), "border-yellow"))
         ]
       }
@@ -703,7 +870,7 @@
         NeuralApp.State.localDeletedModules.add(st.id);
         await NeuralApp.Storage.saveModule(st);
         renderAll();
-        showToast("항목이 삭제되었습니다. (드라이브 반영은 [☁️ 클라우드 저장] 클릭)");
+        showToast("항목이 삭제되었습니다. (드라이브 반영은 [클라우드 저장] 클릭)");
       } else if (act === "edit") {
         openVaultItemEditor(mod, st, field, idx);
       }
@@ -809,19 +976,19 @@
     const inputEl = $("answerInput");
     if (inputEl) {
       inputEl.placeholder = target
-        ? `🎯 사각지대 집중 답변: "${target.slice(0, 60)}${target.length > 60 ? "…" : ""}"`
-        : "질문에 대한 답변을 날것 그대로 입력하세요...";
+        ? `집중 답변 타겟: "${target.slice(0, 60)}${target.length > 60 ? "…" : ""}"`
+        : "질문에 대한 답변을 다듬지 말고 날것 그대로 입력하세요...";
     }
     if (!shouldShow) return;
 
-    $("blindSpotBarCount").textContent = `🎯 사각지대 ${blinds.length}개`;
+    $("blindSpotBarCount").textContent = `미탐색 사각지대 ${blinds.length}개`;
     $("blindSpotActiveSummary").textContent = target
-      ? `집중 타겟 선택됨 — 텍스트 또는 보이스로 바로 답변하세요`
-      : `항목을 클릭해 해당 사각지대만 집중 답변할 수 있습니다.`;
+      ? "집중 타겟 선택됨 · 텍스트 또는 보이스로 바로 답변하세요"
+      : "항목을 클릭해 해당 사각지대만 집중 답변할 수 있습니다.";
 
     const toggleBtn = $("btnToggleBlindSpotBar");
     if (toggleBtn) {
-      toggleBtn.textContent = blindSpotBarOpen ? "▴ 접기" : `▾ 펼치기 (${blinds.length})`;
+      toggleBtn.textContent = blindSpotBarOpen ? "접기" : `목록 보기 (${blinds.length})`;
     }
 
     const banner = $("blindSpotTargetBanner");
@@ -839,8 +1006,8 @@
           const isSel = b === target;
           return `
             <div class="blindspot-item ${isSel ? "selected" : ""}" data-bs-idx="${i}">
-              <span class="blindspot-item-text">${isSel ? "🎯 " : "• "}${escapeHtml(b)}</span>
-              <button type="button" class="xs-btn" data-bs-resolve="${i}" title="이 사각지대를 해소 완료 처리">✓ 해소</button>
+              <span class="blindspot-item-text">${isSel ? "▸ " : ""}${escapeHtml(b)}</span>
+              <button type="button" class="xs-btn" data-bs-resolve="${i}" title="이 사각지대를 해소 완료 처리">해소</button>
             </div>
           `;
         })
@@ -854,7 +1021,7 @@
     activeTargetBlindSpot.set(modId, clean);
     blindSpotBarOpen = false;
     renderBlindSpotBar();
-    showToast(`🎯 사각지대 집중 모드: "${clean.slice(0, 42)}${clean.length > 42 ? "…" : ""}"`);
+    showToast(`사각지대 집중 모드: "${clean.slice(0, 42)}${clean.length > 42 ? "…" : ""}"`);
     if (!VoiceController.isActive() && $("answerInput")) $("answerInput").focus();
   }
 
@@ -883,6 +1050,7 @@
     renderContextMeter();
     renderBlindSpotBar();
     renderChat();
+    refreshUpdateUI(false);
     if (NeuralApp.State.activeView === "vault") renderVault();
     if (NeuralApp.State.activeView === "graph" && NeuralApp.GraphUI) NeuralApp.GraphUI.rebuildAndRender(false);
     if (NeuralApp.State.activeView === "corpus" && NeuralApp.State.activeIngestTab === "photos") {
@@ -2599,6 +2767,23 @@
       };
     }
 
+    if ($("appVersionBtn")) {
+      $("appVersionBtn").onclick = async () => {
+        if (pendingRemoteVersion) {
+          dismissedUpdateVersion = null;
+          const banner = $("updateBanner");
+          if (banner && !banner.classList.contains("show")) {
+            refreshUpdateUI(true);
+            if ($("btnApplyAppUpdate")) $("btnApplyAppUpdate").focus();
+          } else {
+            await applyAppUpdateNow();
+          }
+        } else {
+          await checkAppVersionUpdate(true);
+        }
+      };
+    }
+
     if ($("btnApplyAppUpdate")) $("btnApplyAppUpdate").onclick = applyAppUpdateNow;
     if ($("btnDismissUpdate")) {
       $("btnDismissUpdate").onclick = () => {
@@ -3413,6 +3598,21 @@
 
     renderAll();
     updateGoogleAuthUI();
+    refreshUpdateUI(false);
+
+    // Non-blocking multi-trigger live in-app update detector (runs immediately without waiting for OAuth!)
+    if (NeuralApp.Sync.isOAuthSupportedOrigin()) {
+      setTimeout(() => checkAppVersionUpdate(false), 500);
+      setTimeout(() => checkAppVersionUpdate(false), 8000);
+      setInterval(() => {
+        if (document.visibilityState === "visible") checkAppVersionUpdate(false);
+      }, 30 * 1000);
+      root.addEventListener("focus", () => checkAppVersionUpdate(false));
+      root.addEventListener("online", () => checkAppVersionUpdate(false));
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") checkAppVersionUpdate(false);
+      });
+    }
 
     // Auto-Pull & Auto-Bootstrap Push on startup (Direct OAuth first on web, Apps Script fallback on file://)
     if (NeuralApp.Sync.canUseOAuth()) {
@@ -3420,37 +3620,38 @@
       updateGoogleAuthUI();
       if (oauthRes.ok && oauthRes.updated) {
         renderAll();
-        showToast(`☁️ Google Drive 직접 자동 동기화 완료 (${oauthRes.stats.restoredNodes}개 노드)`);
+        showToast(`Google Drive 직접 자동 동기화 완료 (${oauthRes.stats.restoredNodes}개 노드)`);
       } else if (oauthRes.ok && oauthRes.bootstrappedPush) {
         renderAll();
-        showToast("☁️ Google Drive 최초 스냅샷 자동 업로드 완료!");
+        showToast("Google Drive 최초 스냅샷 자동 업로드 완료");
       } else if (oauthRes.needsLogin) {
         updateSyncBadgeUI("offline", "로그인 필요");
       }
-
-      // Live in-app update checks (GitHub Pages version.json)
-      checkAppVersionUpdate(false);
-      setInterval(() => checkAppVersionUpdate(false), 10 * 60 * 1000);
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") checkAppVersionUpdate(false);
-      });
     } else if (NeuralApp.Sync.hasDriveConfig()) {
       const syncRes = await NeuralApp.Sync.bootstrapDriveSync();
       if (NeuralApp.State.legacyAppsScriptDetected) {
-        showToast("⚠️ 구버전 Apps Script가 실행 중입니다! [⚙️ 설정] → [📋 동기화 코드 복사]로 최신 스크립트를 1회 재배포하세요.");
+        showToast("구버전 Apps Script 감지됨 · [설정]에서 최신 폴백 스크립트를 1회 재배포하세요.");
       } else if (syncRes.ok && syncRes.updated) {
         renderAll();
-        showToast(`☁️ 구글 드라이브 최신 상태 자동 동기화 완료 (${syncRes.stats.restoredNodes}개 노드)`);
+        showToast(`구글 드라이브 최신 상태 자동 동기화 완료 (${syncRes.stats.restoredNodes}개 노드)`);
       } else if (syncRes.ok && syncRes.bootstrappedPush) {
         renderAll();
-        showToast("☁️ 구글 드라이브 최초 스냅샷 자동 업로드 개통 완료!");
+        showToast("구글 드라이브 최초 스냅샷 자동 업로드 완료");
       }
     } else {
       updateSyncBadgeUI("offline", "오프라인");
     }
   }
 
-  NeuralApp.UI = { renderAll, switchView, showToast, openDataModal, openSettingsModal };
+  NeuralApp.UI = {
+    renderAll,
+    switchView,
+    showToast,
+    openDataModal,
+    openSettingsModal,
+    checkAppVersionUpdate,
+    refreshUpdateUI
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init);

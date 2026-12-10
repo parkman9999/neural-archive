@@ -43,28 +43,27 @@
     images: [],
     initialPatchNote: {
       version: "v6.3.0",
-      updatedAt: "2026-12-06",
+      updatedAt: "2026-12-10",
       promptStatus: "EXECUTED",
-      lastPrompt: "v6.3.0 GitHub Pages 상시 호스팅 + Google OAuth 2.0 직접 Google Drive REST API v3 연동(Apps Script 재배포 영구 제거) + 앱 내 실시간 자동 업데이트(version.json) + 누적 버그 전수 예방 패치",
+      lastPrompt: "이전 Hydrogen 업데이트 롤백 후 Carbon 모델을 통한 Editorial Ink & Cobalt 전면 UI 리스타일링(v6.3.0) + 이중 엔드포인트·다중 트리거 실시간 인앱 업데이트 누락 방지 엔진 구축",
       changelog: [
-        "[GitHub Pages 웹 앱 배포 & 앱 내 자동 업데이트] https://parkman9999.github.io/neural-archive/ 상시 호스팅 + version.json 감지 배너([🚀 저장 후 지금 업데이트]) + 캐시 버스팅(?v=6.3.0)으로 향후 패치 시 드라이브 재다운로드 완전 제거",
-        "[Google OAuth 2.0 + Direct Drive API v3 직접 연동] script.google.com 재배포 없이 브라우저에서 00_페르소나_Master_State.json · 직전 롤링 백업(98_구버전_및_배포백업) · 01~13 모듈 구글 문서 · Master Index · PatchNotes를 직접 안전 동기화 (로컬 file:// 전용 Apps Script 폴백은 설정 하단 접이식으로 보존)",
-        "[무손실 다중 기기 동기화 & 교차 모듈 분기 완전 강화] 저장 전 비삭제 모듈 전수 무손실 합병(동일 노드 수 교차 편집 충돌 방지), Vault 삭제/턴 롤백 모듈 삭제 추적(localDeletedModules), cross_module_updates 모듈 ID 정규화·전 레이어 수집·진행률 자동 재계산, 빈 API 키 자동 구출 및 Primary/Fast 모델 설정 영구 보존",
-        "[UI/안정성 마무리] 미저장 변경(.sync-badge.dirty) 앰버 배지 추가, Apps Script 복사 토스트 템플릿 문자열 버그 수정, ZERO_PRIOR 100% 유지"
+        "[Editorial Ink & Cobalt 전면 UI 리스타일링] gemini-frontend-design 및 web-app-development 규율에 따라 매트 차콜/갤러리 페이퍼 표면, 단일 코발트 액센트, 본문 3단계 타이포그래피(13px 미만 초소형 텍스트 제거, tabular-nums), 장식용 캡슐 배지·번호 접두사·3중 중첩 박스(card-in-card) 전면 제거",
+        "[노트북·태블릿 상단바 경량화 및 통합 컴포저 독] 상단바를 핵심 텍스트 액션 + 컴팩트 아이콘(압축·종료) 한 줄 구조로 정돈하고, 인터뷰 하단에 포커스 반응형 통합 컴포저 독(.composer-dock) 및 65ch 에디토리얼 리딩 스트림 적용",
+        "[인앱 업데이트 배너 누락 원천 해결] GitHub Pages version.json + GitHub Raw 이중 병렬 감지, OAuth 대기 비차단 즉시 실행, 창 포커스(focus)·가시성(visibilitychange)·30초 활성 폴링, 사이드바 상단 원클릭 버전/업데이트 버튼(#appVersionBtn), 미저장 여부에 따른 스마트 버튼 문구(지금 즉시 업데이트 / 클라우드 저장 후 업데이트) 및 서버 HTML 배포 반영 확인 후 캐시 초기화 전환 구현"
       ].join("\n"),
       modifiedFiles: [
         "index.html",
         "css/style.css",
         "js/00_preseed_data.js",
-        "js/02_storage_sync.js",
         "js/04_ui_controller.js",
+        "js/05_brain_graph.js",
         "version.json",
-        "google_drive_auto_sync_v6.3.0.js",
+        "NEURAL_ARCHIVE_v6.3.0_single.html",
         "NEURAL_ARCHIVE_Reader_번역기_v6.3.0.html"
       ].join(", "),
       nextTodo: [
-        "1. https://parkman9999.github.io/neural-archive/ 접속 후 상단 [🔑 Google 로그인] 1클릭으로 기존 드라이브 데이터(617+노드) 및 Gemini API 키 즉시 복원.",
-        "2. 향후 모든 패치는 GitHub Pages 푸시만으로 앱 상단 업데이트 배너를 통해 원클릭 적용되며 script.google.com 재배포는 영구 불필요."
+        "1. https://parkman9999.github.io/neural-archive/ 에서 상단 업데이트 배너(또는 F5 1회)로 v6.3.0 적용 후, 이후 모든 패치는 창 클릭(focus) 또는 30초 내 자동 배너·좌상단 버전 버튼으로 즉시 전환 가능.",
+        "2. script.google.com 재배포는 영구 불필요."
       ].join("\n")
     }
   };

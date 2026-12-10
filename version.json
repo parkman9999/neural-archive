@@ -1,5 +1,5 @@
 {
   "version": "6.3.0",
-  "updatedAt": "2026-12-10T20:35:13Z",
-  "notes": "Editorial Ink & Cobalt UI 정제 리스타일링 (상단바 경량화 · 에디토리얼 리딩 · 태블릿 반응형)"
+  "updatedAt": "2026-12-10T21:07:28Z",
+  "notes": "Editorial Ink & Cobalt UI 전면 개편 + 실시간 이중 소스 자동 업데이트 엔진"
 }
